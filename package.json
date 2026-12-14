@@ -1,0 +1,22 @@
+{
+  "name": "tommy-ai",
+  "version": "1.0.0",
+  "description": "Tommy AI - Dynamic Island Assistant for Windows Laptop",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": [
+    "dynamic-island",
+    "ai-assistant",
+    "voice-assistant",
+    "windows"
+  ],
+  "author": "Tommy AI",
+  "license": "MIT",
+  "dependencies": {
+    "electron": "^44.7.0",
+    "systeminformation": "^5.33.15"
+  }
+}

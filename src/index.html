@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚡ JAX AI - Windows Dynamic Island</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-compact">
+  <!-- Dynamic Island Main Container -->
+  <div id="dynamic-island" class="dynamic-island">
+    
+    <!-- Aura Glow Effect for Apple Intelligence/Siri vibe -->
+    <div class="island-aura" id="island-aura"></div>
+
+    <!-- 1. COMPACT PILL VIEW WITH TASK MANAGER ALIGNMENT & CREATE TRIGGER -->
+    <div class="island-view view-compact" id="view-compact">
+      <div class="pill-left" id="compact-pill-left" title="Click to open JAX Hub">
+        <div class="tommy-orb" id="tommy-orb">
+          <span class="orb-core"></span>
+          <span class="orb-ring"></span>
+          <span class="orb-ring-outer"></span>
+        </div>
+        <span class="island-title">⚡ JAX</span>
+        <span class="idle-status-indicator" id="idle-status-indicator" title="Dynamic Island: Active & Auto-shrinks to pill when idle"></span>
+      </div>
+
+      <!-- Dynamic Status Center (Task Manager Telemetry or Media) -->
+      <div class="pill-center taskmgr-aligned-bar" id="compact-status">
+        <div class="status-chip cpu-chip" id="compact-cpu" title="Task Manager: CPU Load">
+          <span class="chip-icon">⚡</span>
+          <span class="chip-text">CPU <strong id="cpu-text">--%</strong></span>
+          <div class="mini-chip-meter"><div class="mini-chip-fill cpu-fill" id="compact-cpu-fill" style="width: 22%;"></div></div>
+        </div>
+        <div class="status-chip ram-chip" id="compact-ram" title="Task Manager: Memory (RAM)">
+          <span class="chip-icon">🧠</span>
+          <span class="chip-text">RAM <strong id="ram-text">--%</strong></span>
+          <div class="mini-chip-meter"><div class="mini-chip-fill ram-fill" id="compact-ram-fill" style="width: 60%;"></div></div>
+        </div>
+        <button class="status-chip taskmgr-quick-btn" id="btn-quick-taskmgr" title="1-Click Launch Windows Task Manager (taskmgr.exe)">
+          <span class="chip-icon">📊</span>
+          <span class="chip-text">TaskMgr</span>
+        </button>
+      </div>
+
+      <div class="pill-right">
+        <!-- Prominent + Create Studio Button in Compact Dynamic Island -->
+        <button class="pill-btn create-pill-btn" id="btn-quick-create" title="Create: Quick Note, Task, Timer, AI Code, or File">
+          <span class="create-pill-sparkle">✨</span>
+          <span class="create-pill-text">+ Create</span>
+        </button>
+
+        <button class="pill-btn media-pill-btn" id="btn-quick-media" title="Now Playing Media Player">
+          <span class="media-icon-symbol">🎵</span>
+        </button>
+
+        <button class="pill-btn mic-btn" id="btn-quick-voice" title="Talk to JAX (Voice)">
+          <svg viewBox="0 0 24 24" class="svg-icon">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+        </button>
+        <button class="pill-btn expand-btn" id="btn-expand-hub" title="Open JAX AI Hub">
+          <svg viewBox="0 0 24 24" class="svg-icon">
+            <path d="M7 10l5 5 5-5z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. EXPANDED VOICE VIEW (Listening/Speaking) -->
+    <div class="island-view view-voice" id="view-voice">
+      <div class="voice-orb-container">
+        <div class="voice-siri-glow"></div>
+        <div class="voice-mic-active">
+          <svg viewBox="0 0 24 24" class="svg-icon voice-icon">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="voice-info">
+        <div class="voice-label" id="voice-label">🎙️ JAX Voice Assistant</div>
+        <div class="voice-transcript" id="voice-transcript">Speak your request to JAX or choose a quick prompt...</div>
+        <div class="voice-wave-bars" id="wave-bars">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </div>
+        <div class="voice-input-row">
+          <input type="text" id="voice-inline-input" class="voice-inline-field" placeholder="Listening... or type instruction (e.g. 'open task manager')" autocomplete="off">
+        </div>
+        <div class="voice-quick-chips">
+          <button class="v-chip taskmgr-chip" data-vquery="Open Task Manager">📊 Task Manager</button>
+          <button class="v-chip whatsapp-chip" data-vquery="Open WhatsApp">💬 WhatsApp</button>
+          <button class="v-chip news-chip" data-vquery="Show me AI news">🤖 AI News</button>
+          <button class="v-chip trade-chip" data-vquery="Show me trade news">📈 Trade News</button>
+          <button class="v-chip" data-vquery="Clean my storage">🧹 Clean Storage</button>
+          <button class="v-chip" data-vquery="Open Brave">🦁 Open Brave</button>
+        </div>
+      </div>
+
+      <div class="voice-actions">
+        <button class="voice-stop-btn" id="btn-voice-stop" title="Send Voice Prompt">
+          <svg viewBox="0 0 24 24" class="svg-icon">
+            <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+          </svg>
+        </button>
+        <button class="voice-cancel-btn" id="btn-voice-cancel" title="Cancel">
+          <svg viewBox="0 0 24 24" class="svg-icon">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. EXPANDED TIMER VIEW (When a timer is active) -->
+    <div class="island-view view-timer" id="view-timer">
+      <div class="timer-icon-wrap">
+        <span class="timer-sand">⏳</span>
+      </div>
+      <div class="timer-center">
+        <div class="timer-digits" id="timer-display">05:00</div>
+        <div class="timer-progress-bg">
+          <div class="timer-progress-bar" id="timer-bar" style="width: 100%;"></div>
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-action-btn" id="btn-timer-stop" title="Stop Timer">✕</button>
+      </div>
+    </div>
+
+    <!-- 4. EXPANDED CREATE STUDIO VIEW -->
+    <div class="island-view view-create" id="view-create">
+      <div class="create-header">
+        <div class="create-header-brand">
+          <div class="create-sparkle-orb">✨</div>
+          <div class="create-brand-meta">
+            <div class="create-main-title">Dynamic Island Create Studio</div>
+            <div class="create-subtitle">Instant Notes • Tasks • AI Generation • Timers • Workspace Files</div>
+          </div>
+        </div>
+        <div class="create-header-controls">
+          <button class="create-pin-btn" id="btn-create-pin" title="Toggle Auto-Shrink to Pill when Idle">
+            <span class="pin-icon" id="create-pin-icon">📌</span>
+            <span class="pin-status" id="create-pin-status">Auto-Shrink: ON</span>
+          </button>
+          <button class="win-btn shrink-pill-btn" id="btn-create-shrink" title="Shrink to Dynamic Island Pill (Esc)">
+            <svg viewBox="0 0 24 24" class="svg-icon"><path d="M19 13H5v-2h14v2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Creation Category Switcher -->
+      <div class="create-nav-bar">
+        <button class="c-tab active" data-target="c-note">📝 Quick Note</button>
+        <button class="c-tab" data-target="c-task">✅ Task & To-Do</button>
+        <button class="c-tab" data-target="c-timer">⏱️ Focus Timer</button>
+        <button class="c-tab" data-target="c-ai">🧠 AI Generator</button>
+        <button class="c-tab" data-target="c-file">📁 Create File</button>
+        <button class="c-tab" data-target="c-alert">🎨 Island Alert</button>
+      </div>
+
+      <!-- Creation Content Panels -->
+      <div class="create-body">
+        
+        <!-- Panel 1: Note -->
+        <div class="create-panel active" id="c-panel-note">
+          <div class="create-input-group">
+            <div class="create-tags-row">
+              <span class="tag-label">Quick Tags:</span>
+              <button class="c-tag-chip" data-tag="#idea">💡 #idea</button>
+              <button class="c-tag-chip" data-tag="#todo">📌 #todo</button>
+              <button class="c-tag-chip" data-tag="#meeting">👥 #meeting</button>
+              <button class="c-tag-chip" data-tag="#urgent">🔥 #urgent</button>
+              <button class="c-tag-chip" data-tag="#code">💻 #code</button>
+            </div>
+            <textarea id="create-note-input" class="create-textarea" placeholder="Type a thought, quick note, or link... It auto-saves to your local scratchpad!"></textarea>
+            <div class="create-actions-bar">
+              <div class="left-note-info">
+                <span id="create-note-count">0 characters</span>
+                <span class="note-auto-save-tag" id="create-note-save-tag">⚡ Auto-saved to scratchpad.txt</span>
+              </div>
+              <div class="right-note-actions">
+                <button class="c-btn outline" id="btn-copy-create-note">📋 Copy Note</button>
+                <button class="c-btn primary" id="btn-save-create-note">💾 Save Note</button>
+              </div>
+            </div>
+          </div>
+          <!-- Recent Created Notes Snippets -->
+          <div class="recent-created-notes-box">
+            <div class="recent-notes-title">Recent Island Notes (scratchpad.txt):</div>
+            <div class="recent-notes-list" id="recent-notes-list">
+              <!-- Dynamically populated from scratchpad -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Task -->
+        <div class="create-panel" id="c-panel-task">
+          <div class="create-task-form">
+            <div class="task-input-row">
+              <input type="text" id="create-task-title" class="create-text-input" placeholder="Add a new task (e.g. 'Review pull request', 'Drink water')...">
+              <select id="create-task-priority" class="create-select">
+                <option value="high">🔥 High Priority</option>
+                <option value="medium" selected>⚡ Medium Priority</option>
+                <option value="low">🌱 Low Priority</option>
+              </select>
+              <button class="c-btn primary" id="btn-add-create-task">+ Add Task</button>
+            </div>
+          </div>
+          <div class="tasks-summary-bar">
+            <span id="tasks-progress-text">0 of 0 completed</span>
+            <div class="tasks-mini-meter">
+              <div class="tasks-mini-fill" id="tasks-progress-fill" style="width: 0%;"></div>
+            </div>
+            <button class="tasks-clear-completed" id="btn-clear-completed-tasks">Clear Completed</button>
+          </div>
+          <div class="tasks-interactive-list" id="create-tasks-list">
+            <!-- Populated dynamically with tasks -->
+          </div>
+        </div>
+
+        <!-- Panel 3: Timer -->
+        <div class="create-panel" id="c-panel-timer">
+          <div class="timer-create-card">
+            <div class="timer-presets-grid">
+              <button class="t-preset-btn" data-min="1">
+                <span class="t-preset-num">1m</span>
+                <span class="t-preset-label">Quick Test</span>
+              </button>
+              <button class="t-preset-btn" data-min="5">
+                <span class="t-preset-num">5m</span>
+                <span class="t-preset-label">Eye Rest</span>
+              </button>
+              <button class="t-preset-btn active" data-min="15">
+                <span class="t-preset-num">15m</span>
+                <span class="t-preset-label">Focus Break</span>
+              </button>
+              <button class="t-preset-btn" data-min="25">
+                <span class="t-preset-num">25m</span>
+                <span class="t-preset-label">Pomodoro</span>
+              </button>
+              <button class="t-preset-btn" data-min="45">
+                <span class="t-preset-num">45m</span>
+                <span class="t-preset-label">Deep Work</span>
+              </button>
+            </div>
+            <div class="custom-timer-create-row">
+              <input type="number" id="create-custom-minutes" min="1" max="180" value="15" class="create-number-input" title="Custom Minutes">
+              <input type="text" id="create-timer-label" class="create-text-input" placeholder="Timer label (e.g. 'Code Review', 'Sprint')">
+              <button class="c-btn primary" id="btn-launch-island-timer">
+                <span>⏱️</span> Start on Dynamic Island
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4: AI Generator -->
+        <div class="create-panel" id="c-panel-ai">
+          <div class="ai-create-form">
+            <div class="ai-prompt-presets">
+              <button class="ai-chip-prompt" data-prompt="Draft a concise, professional status update email for the team.">📧 Draft Email</button>
+              <button class="ai-chip-prompt" data-prompt="Write a Python script that organizes files in a folder by extension.">🐍 Python Script</button>
+              <button class="ai-chip-prompt" data-prompt="Brainstorm 5 innovative features for a desktop dynamic island app.">💡 Brainstorm Ideas</button>
+              <button class="ai-chip-prompt" data-prompt="Explain how neural networks learn in 3 simple bullet points.">🧠 Explain Concept</button>
+            </div>
+            <div class="ai-input-row">
+              <input type="text" id="create-ai-prompt" class="create-text-input" placeholder="What would you like JAX AI to create?">
+              <button class="c-btn primary" id="btn-run-create-ai">✨ Generate</button>
+            </div>
+            <div class="ai-result-box" id="create-ai-result" style="display: none;">
+              <div class="ai-result-header">
+                <span class="ai-result-tag">✨ JAX AI Generation</span>
+                <div class="ai-result-actions">
+                  <button class="c-btn sm outline" id="btn-copy-ai-result">📋 Copy</button>
+                  <button class="c-btn sm outline" id="btn-insert-ai-note">📝 Append to Notes</button>
+                </div>
+              </div>
+              <div class="ai-result-content" id="create-ai-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 5: File Creator -->
+        <div class="create-panel" id="c-panel-file">
+          <div class="file-create-form">
+            <div class="file-name-row">
+              <input type="text" id="create-file-name" class="create-text-input" placeholder="Filename (e.g. test_script.py, notes.md, data.json)" value="quick_script.py">
+              <select id="create-file-template" class="create-select">
+                <option value="python">🐍 Python Starter</option>
+                <option value="javascript">⚡ JavaScript Script</option>
+                <option value="html">🌐 HTML5 Template</option>
+                <option value="markdown">📝 Markdown Document</option>
+                <option value="json">📊 JSON Config</option>
+                <option value="blank">📄 Empty File</option>
+              </select>
+              <button class="c-btn primary" id="btn-create-file-submit">🚀 Create File on Laptop</button>
+            </div>
+            <textarea id="create-file-code" class="create-code-area" placeholder="# Write or paste code content here..."></textarea>
+            <div class="file-status-tag" id="create-file-status">Files are created directly in workspace</div>
+          </div>
+        </div>
+
+        <!-- Panel 6: Dynamic Island Alert Creator -->
+        <div class="create-panel" id="c-panel-alert">
+          <div class="alert-create-form">
+            <div class="alert-row">
+              <select id="create-alert-icon" class="create-select" style="width: 140px;">
+                <option value="✨">✨ Magic / AI</option>
+                <option value="🚀">🚀 Launch</option>
+                <option value="✅">✅ Success</option>
+                <option value="⚠️">⚠️ Warning</option>
+                <option value="🎵">🎵 Music</option>
+                <option value="📞">📞 Incoming Call</option>
+                <option value="📥">📥 Download</option>
+              </select>
+              <input type="text" id="create-alert-title" class="create-text-input" placeholder="Alert Title" value="Dynamic Island Notification">
+              <input type="text" id="create-alert-msg" class="create-text-input" placeholder="Subtitle message" value="Operation finished successfully!">
+              <button class="c-btn primary" id="btn-trigger-custom-alert">⚡ Trigger on Island</button>
+            </div>
+            <div class="alert-preset-chips">
+              <span class="tag-label">Presets:</span>
+              <button class="c-alert-preset" data-icon="📞" data-title="Satya Nadella" data-msg="Microsoft Teams • Audio Call">📞 Teams Call</button>
+              <button class="c-alert-preset" data-icon="📥" data-title="Downloading Windows11.iso" data-msg="84% • 18.5 MB/s">📥 Download Alert</button>
+              <button class="c-alert-preset" data-icon="🔋" data-title="Battery Fully Charged" data-msg="100% • Unplug Charger">🔋 Battery Alert</button>
+              <button class="c-alert-preset" data-icon="🧹" data-title="Storage Cleaned!" data-msg="Freed 128 MB of %TEMP% junk">🧹 Storage Alert</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5. EXPANDED NOW PLAYING / MEDIA VIEW -->
+    <div class="island-view view-media" id="view-media">
+      <div class="media-art-wrap">
+        <div class="media-disc-art" id="media-disc">
+          <span class="disc-center">🎧</span>
+        </div>
+      </div>
+      <div class="media-body-info">
+        <div class="media-track-title" id="media-track-name">Starboy (feat. Daft Punk)</div>
+        <div class="media-artist-name" id="media-artist-name">The Weeknd • Spotify / System Audio</div>
+        <div class="media-progress-bar-wrap">
+          <div class="media-progress-bar">
+            <div class="media-progress-fill" id="media-progress-fill" style="width: 48%;"></div>
+          </div>
+          <div class="media-time-labels">
+            <span id="media-time-curr">1:48</span>
+            <span id="media-time-total">3:50</span>
+          </div>
+        </div>
+      </div>
+      <div class="media-wave-display">
+        <span class="med-wave-bar"></span>
+        <span class="med-wave-bar"></span>
+        <span class="med-wave-bar"></span>
+        <span class="med-wave-bar"></span>
+      </div>
+      <div class="media-controls-wrap">
+        <button class="media-pill-btn-ctrl" id="btn-media-prev-track" title="Previous Track (Media Key)">⏮</button>
+        <button class="media-pill-btn-ctrl play-pause" id="btn-media-play-pause" title="Play/Pause">⏸</button>
+        <button class="media-pill-btn-ctrl" id="btn-media-next-track" title="Next Track (Media Key)">⏭</button>
+        <button class="media-pill-btn-ctrl shrink-ctrl" id="btn-media-close" title="Shrink to Dynamic Island Pill">✕</button>
+      </div>
+    </div>
+
+    <!-- 6. FULL JAX AI HUB VIEW -->
+    <div class="island-view view-hub" id="view-hub">
+      
+      <!-- Hub Header -->
+      <div class="hub-header">
+        <div class="hub-brand">
+          <div class="tommy-avatar-glow">
+            <span class="avatar-letter">J</span>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">⚡ JAX AI</div>
+            <div class="brand-status">
+              <span class="status-dot"></span>
+              <span id="ai-status-label">Online</span>
+              <span class="status-sep">•</span>
+              <span class="hub-clock-badge" id="hub-clock-text">12:00 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hub-nav">
+          <button class="nav-tab active" data-tab="chat" title="Chatbot">💬 Chat</button>
+          <button class="nav-tab" data-tab="create" title="Dynamic Island Create Studio">✨ Create</button>
+          <button class="nav-tab" data-tab="news" title="Live AI & Market Trade News">📰 News & Trade</button>
+          <button class="nav-tab" data-tab="system" title="Windows Task Manager & Performance">📊 Task Manager</button>
+          <button class="nav-tab" data-tab="tools" title="Quick Tools & Brave">⚡ Launch</button>
+          <button class="nav-tab" data-tab="notes" title="Quick Notes">📝 Notes</button>
+          <button class="nav-tab" data-tab="caretaker" title="Wellness & Ergonomics">🌿 Wellness</button>
+          <button class="nav-tab" data-tab="settings" title="Settings & Gemini">⚙️ Settings</button>
+        </nav>
+
+        <!-- Window Actions -->
+        <div class="hub-controls">
+          <button class="create-pin-btn hub-pin" id="btn-hub-pin" title="Toggle Auto-Shrink to Pill when Idle">
+            <span class="pin-icon" id="hub-pin-icon">📌</span>
+            <span class="pin-status" id="hub-pin-status">Auto-Shrink: ON</span>
+          </button>
+          <button class="win-btn shrink-pill-btn" id="btn-hub-minimize" title="Collapse to Dynamic Island Pill (Esc)">
+            <svg viewBox="0 0 24 24" class="svg-icon"><path d="M19 13H5v-2h14v2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hub Content Area -->
+      <div class="hub-body">
+
+        <!-- TAB 1: AI CHATBOT & ASSISTANT -->
+        <section class="tab-content active" id="tab-chat">
+          
+          <!-- Gemini Assistant Banner -->
+          <div class="gemini-assistant-banner" id="gemini-banner">
+            <div class="gemini-banner-left">
+              <span class="gemini-sparkle">✨</span>
+              <div class="gemini-brand-info">
+                <span class="gemini-title">Gemini AI Assistant</span>
+                <span class="gemini-status" id="gemini-status-tag">Trained & Ready</span>
+              </div>
+            </div>
+            <div class="gemini-banner-right">
+              <button class="gemini-key-btn" id="btn-toggle-gemini-key" title="Connect Google Gemini API Key">
+                <span id="gemini-key-btn-text">🔑 Connect Gemini Key</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Inline Key Input Box -->
+          <div class="gemini-key-box" id="gemini-key-box" style="display: none;">
+            <input type="password" id="inline-gemini-key" placeholder="Paste your Google Gemini API Key..." autocomplete="off">
+            <button class="gemini-save-btn" id="btn-save-inline-key">Save & Connect</button>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="free-key-link">Get Free Key ↗</a>
+          </div>
+
+          <!-- Category Example Chips Bar -->
+          <div class="examples-header">
+            <span class="examples-title">💡 Interactive Examples & Training:</span>
+            <div class="examples-scroll">
+              <button class="quick-chip highlight" data-query="Open Task Manager">📊 Task Manager</button>
+              <button class="quick-chip highlight" data-query="Clean storage and temp files">🧹 Clean Storage</button>
+              <button class="quick-chip news-chip" data-query="Show me AI news">🤖 AI News</button>
+              <button class="quick-chip trade-chip" data-query="Show me trade news">📈 Trade News</button>
+              <button class="quick-chip whatsapp-chip" data-query="Open WhatsApp">💬 Open WhatsApp</button>
+              <button class="quick-chip brave-chip" data-query="Open Brave Browser">🦁 Open Brave</button>
+              <button class="quick-chip youtube-chip" data-query="Go YouTube">📺 Go YouTube</button>
+              <button class="quick-chip" data-query="Check my laptop battery and CPU">🔋 Battery & CPU</button>
+              <button class="quick-chip" data-query="How much free disk space do I have?">💾 Disk Space</button>
+              <button class="quick-chip caretaker-chip" data-query="Open Caretaker and wellness dashboard">🌿 Wellness</button>
+              <button class="quick-chip water-chip" data-query="I drank a glass of water">💧 Drink Water</button>
+              <button class="quick-chip" data-query="Start 20 second eye rest break">👀 20s Eye Rest</button>
+              <button class="quick-chip" data-query="Open Notepad">📝 Open Notepad</button>
+              <button class="quick-chip" data-query="Set a 5 minute timer">⏱️ 5m Timer</button>
+              <button class="quick-chip" data-query="Lock laptop">🔒 Lock Laptop</button>
+              <button class="quick-chip" data-query="Take a screenshot">📸 Snipping Tool</button>
+              <button class="quick-chip" data-query="Write a Python script to sort a list">🐍 Python Code</button>
+              <button class="quick-chip" data-query="Draft a professional sick leave email">📧 Email Draft</button>
+              <button class="quick-chip" data-query="Explain how Artificial Intelligence works">🧠 Explain AI</button>
+              <button class="quick-chip" data-query="What can JAX do on my laptop?">✨ All Features</button>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+            <!-- Welcome Message -->
+            <div class="message-bubble bot">
+              <div class="msg-avatar">J</div>
+              <div class="msg-content">
+                <div class="msg-author">⚡ JAX AI (Windows Assistant & Task Manager)</div>
+                <div class="msg-text">
+                  Hi! I'm <strong>JAX</strong>, your Windows Dynamic Island assistant and live laptop task manager. Here is what I can do for your laptop:
+                  <br><br>
+                  • 📊 <strong>Task Manager & Telemetry</strong>: Live CPU load, RAM memory usage, and Drive C/D storage with 1-click Task Manager launch.<br>
+                  • 📰 <strong>AI & Trade News</strong>: Live breakthroughs in Artificial Intelligence, Wall Street market trends, and crypto trading telemetry.<br>
+                  • 💬 <strong>Instant WhatsApp & App Hub</strong>: Voice command <em>"Open WhatsApp"</em> launches and confirms instantly.<br>
+                  • 🧹 <strong>Storage Clean</strong>: Free up disk space, clear %TEMP% junk, and empty Windows Recycle Bin.<br>
+                  • 🎙️ <strong>Voice Assistant & Gemini AI</strong>: Speak commands naturally or use global hotkey <em>Ctrl + Shift + Space</em>.<br>
+                  • 🌿 <strong>Personal Wellness Guard</strong>: Hydration tracking and 20-20-20 screen eye protection.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Input Bar -->
+          <div class="chat-input-bar">
+            <button class="tool-btn" id="btn-toggle-speech" title="Voice Response (Mute/Unmute Tommy's Voice)">
+              <span id="speech-icon">🔊</span>
+            </button>
+            <button class="tool-btn mic-trigger" id="btn-chat-mic" title="Voice Input">
+              <svg viewBox="0 0 24 24" class="svg-icon">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+            <input type="text" id="chat-input" class="chat-text-input" placeholder="Ask Tommy anything, say 'Drink water' or 'Remind me in 5m'..." autocomplete="off">
+            <button class="send-btn" id="btn-chat-send" title="Send message">
+              <svg viewBox="0 0 24 24" class="svg-icon">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 2: AI NEWS & TRADE MARKET TELEMETRY -->
+        <section class="tab-content" id="tab-news">
+          
+          <!-- Live Market Tickers Header Bar -->
+          <div class="news-tickers-wrapper">
+            <div class="tickers-label-badge">
+              <span class="live-pulse-dot"></span>
+              <span>LIVE MARKETS</span>
+            </div>
+            <div class="news-tickers-scroll" id="news-tickers-container">
+              <div class="ticker-chip pos">
+                <span class="ticker-sym">S&P 500</span>
+                <span class="ticker-val">5,864.67</span>
+                <span class="ticker-chg">+0.42% ▲</span>
+              </div>
+              <div class="ticker-chip pos">
+                <span class="ticker-sym">NASDAQ</span>
+                <span class="ticker-val">18,367.12</span>
+                <span class="ticker-chg">+0.78% ▲</span>
+              </div>
+              <div class="ticker-chip pos">
+                <span class="ticker-sym">BTC/USD</span>
+                <span class="ticker-val">$67,820</span>
+                <span class="ticker-chg">+2.41% ▲</span>
+              </div>
+              <div class="ticker-chip pos">
+                <span class="ticker-sym">ETH/USD</span>
+                <span class="ticker-val">$2,642</span>
+                <span class="ticker-chg">+1.85% ▲</span>
+              </div>
+              <div class="ticker-chip pos">
+                <span class="ticker-sym">NVIDIA</span>
+                <span class="ticker-val">$138.25</span>
+                <span class="ticker-chg">+2.14% ▲</span>
+              </div>
+              <div class="ticker-chip pos">
+                <span class="ticker-sym">GOLD</span>
+                <span class="ticker-val">$2,684.50</span>
+                <span class="ticker-chg">+0.60% ▲</span>
+              </div>
+              <div class="ticker-chip neg">
+                <span class="ticker-sym">CRUDE OIL</span>
+                <span class="ticker-val">$71.20</span>
+                <span class="ticker-chg">-0.35% ▼</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- News Toolbar & Filters -->
+          <div class="news-toolbar">
+            <div class="news-filters">
+              <button class="news-filter-btn active" data-filter="all">🔥 All Updates</button>
+              <button class="news-filter-btn" data-filter="ai">🤖 AI & Tech News</button>
+              <button class="news-filter-btn" data-filter="trade">📈 Trade & Markets</button>
+            </div>
+            <div class="news-actions">
+              <button class="news-action-btn" id="btn-read-news-voice" title="JAX Voice: Read aloud top headlines">
+                <span>🔊 Read Aloud</span>
+              </button>
+              <button class="news-action-btn refresh-btn" id="btn-refresh-news" title="Refresh Live News Feed">
+                <span>🔄 Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- News Cards Grid -->
+          <div class="news-feed-grid" id="news-cards-grid">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+        </section>
+
+        <!-- TAB 3: PERSONAL CARETAKER & WELLNESS -->
+        <section class="tab-content" id="tab-caretaker">
+          
+          <!-- Caretaker Hero Overview -->
+          <div class="caretaker-hero-card">
+            <div class="caretaker-hero-left">
+              <div class="caretaker-badge-icon">🌿</div>
+              <div class="caretaker-hero-text">
+                <div class="caretaker-hero-title">Personal Caretaker & Wellness Guard</div>
+                <div class="caretaker-hero-sub">Autonomous health guardian: Hydration, 20-20-20 eye strain, posture alerts, and message queue.</div>
+              </div>
+            </div>
+            <div class="caretaker-hero-right">
+              <div class="wellness-score-badge">
+                <span class="score-label">Wellness Status</span>
+                <span class="score-val" id="wellness-status-tag">🟢 Healthy & Protected</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1: Hydration Tracker Card -->
+          <div class="caretaker-card hydration-card">
+            <div class="care-card-header">
+              <div class="care-header-left">
+                <span class="care-header-icon">💧</span>
+                <div>
+                  <div class="care-header-title">Smart Hydration Tracker</div>
+                  <div class="care-header-desc">Track your water intake & receive voice reminders to keep your brain focused</div>
+                </div>
+              </div>
+              <div class="care-header-right">
+                <span class="water-count-pill">
+                  <strong id="water-count-display">0</strong> / <span id="water-goal-display">8</span> Glasses
+                </span>
+              </div>
+            </div>
+
+            <div class="water-progress-wrap">
+              <div class="water-meter-bar">
+                <div class="water-meter-fill" id="water-progress-fill" style="width: 0%;"></div>
+              </div>
+              <div class="water-sub-stats">
+                <span id="water-ml-display">0 ml of 2,000 ml goal</span>
+                <span id="water-next-reminder-tag">Next reminder: In 45 mins</span>
+              </div>
+            </div>
+
+            <!-- 8 Interactive Water Glasses -->
+            <div class="water-glasses-row" id="water-glasses-row">
+              <div class="water-glass" data-index="1" title="Glass 1 (250ml)">🥛<span>1</span></div>
+              <div class="water-glass" data-index="2" title="Glass 2 (250ml)">🥛<span>2</span></div>
+              <div class="water-glass" data-index="3" title="Glass 3 (250ml)">🥛<span>3</span></div>
+              <div class="water-glass" data-index="4" title="Glass 4 (250ml)">🥛<span>4</span></div>
+              <div class="water-glass" data-index="5" title="Glass 5 (250ml)">🥛<span>5</span></div>
+              <div class="water-glass" data-index="6" title="Glass 6 (250ml)">🥛<span>6</span></div>
+              <div class="water-glass" data-index="7" title="Glass 7 (250ml)">🥛<span>7</span></div>
+              <div class="water-glass" data-index="8" title="Glass 8 (250ml)">🥛<span>8</span></div>
+            </div>
+
+            <div class="caretaker-action-row">
+              <button class="care-btn btn-drink-water" id="btn-add-water">
+                <span>💧</span> + Drink 1 Glass (250ml)
+              </button>
+              <button class="care-btn btn-outline" id="btn-reset-water">Reset Today</button>
+              
+              <div class="care-interval-box">
+                <span class="interval-label">Auto-remind:</span>
+                <select id="water-interval-select" class="care-select">
+                  <option value="30">Every 30m</option>
+                  <option value="45" selected>Every 45m</option>
+                  <option value="60">Every 60m</option>
+                </select>
+                <label class="switch care-switch" title="Toggle water voice alerts">
+                  <input type="checkbox" id="water-reminder-toggle" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Eye Strain (20-20-20) & Posture Card -->
+          <div class="care-dual-grid">
+            
+            <!-- 20-20-20 Eye Strain Guard -->
+            <div class="caretaker-card eye-card">
+              <div class="care-card-header">
+                <div class="care-header-left">
+                  <span class="care-header-icon">👀</span>
+                  <div>
+                    <div class="care-header-title">20-20-20 Eye Guard</div>
+                    <div class="care-header-desc">Look 20ft away for 20s every 20m</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="care-timer-box">
+                <div class="timer-countdown" id="eye-countdown-text">20:00</div>
+                <div class="timer-tag">Until Next Eye Break</div>
+              </div>
+
+              <div class="care-card-actions">
+                <button class="care-btn btn-eye-relax" id="btn-start-eye-break">
+                  <span>✨</span> Relax Eyes Now (20s)
+                </button>
+                <label class="switch care-switch" title="Toggle eye rest alerts">
+                  <input type="checkbox" id="eye-reminder-toggle" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Posture & Stretch Guard -->
+            <div class="caretaker-card posture-card">
+              <div class="care-card-header">
+                <div class="care-header-left">
+                  <span class="care-header-icon">🧘</span>
+                  <div>
+                    <div class="care-header-title">Posture & Stretch</div>
+                    <div class="care-header-desc">Spine alignment & desk ergonomics</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="care-timer-box">
+                <div class="timer-countdown" id="posture-countdown-text">60:00</div>
+                <div class="timer-tag">Until Next Stretch Check</div>
+              </div>
+
+              <div class="care-card-actions">
+                <button class="care-btn btn-posture-stretch" id="btn-start-posture-guide">
+                  <span>🚶</span> Quick Stretch Guide
+                </button>
+                <label class="switch care-switch" title="Toggle posture alerts">
+                  <input type="checkbox" id="posture-reminder-toggle" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Section 3: Daily Wellness Tip / Positive Affirmation -->
+          <div class="wellness-quote-banner" id="wellness-quote-banner">
+            <span class="quote-sparkle">✨</span>
+            <div class="quote-text" id="wellness-daily-quote">
+              "Taking small breaks and staying hydrated improves focus by 40%. You're doing great today!"
+            </div>
+          </div>
+
+        </section>
+
+        <!-- TAB 2: TASK MANAGER & LIVE TELEMETRY -->
+        <section class="tab-content" id="tab-system">
+          
+          <!-- Windows Task Manager Master Alignment Card -->
+          <div class="taskmgr-master-card">
+            <div class="taskmgr-top-row">
+              <div class="taskmgr-badge-left">
+                <span class="taskmgr-big-icon">📊</span>
+                <div>
+                  <div class="taskmgr-title">Windows Task Manager & Telemetry Alignment</div>
+                  <div class="taskmgr-subtitle">Live hardware monitoring & instant 1-click launch for taskmgr.exe</div>
+                </div>
+              </div>
+              <div class="taskmgr-actions-right">
+                <button class="btn-launch-taskmgr-main" id="btn-open-taskmgr-hub">
+                  <span>📊</span> Open Task Manager (taskmgr.exe)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Storage Cleaner Feature Card -->
+          <div class="storage-clean-card">
+            <div class="storage-header">
+              <div class="storage-title-wrap">
+                <span class="storage-icon">🧹</span>
+                <div>
+                  <div class="storage-title">Storage Clean & Laptop Optimizer</div>
+                  <div class="storage-sub">Cleans %TEMP% files, system junk cache, and empties Recycle Bin</div>
+                </div>
+              </div>
+              <button class="btn-clean-storage" id="btn-run-clean-storage">
+                <span class="clean-btn-icon">⚡</span>
+                <span id="clean-storage-btn-text">Clean Storage Now</span>
+              </button>
+            </div>
+            <div class="storage-status-banner" id="storage-status-banner" style="display: none;">
+              <span id="storage-status-text">✨ Cleaned 85 MB of junk files!</span>
+            </div>
+            
+            <!-- Live Drive Storage Gauges -->
+            <div class="drives-grid" id="drives-grid">
+              <!-- Dynamically populated or default -->
+              <div class="drive-card">
+                <div class="drive-top">
+                  <span class="drive-letter">Drive C: (System)</span>
+                  <span class="drive-free" id="drive-c-free">62.0 GB Free</span>
+                </div>
+                <div class="meter-bar">
+                  <div class="meter-fill drive-fill" id="drive-c-bar" style="width: 68%;"></div>
+                </div>
+                <div class="drive-total" id="drive-c-total">138.0 GB used of 200.0 GB</div>
+              </div>
+
+              <div class="drive-card">
+                <div class="drive-top">
+                  <span class="drive-letter">Drive D: (Data)</span>
+                  <span class="drive-free" id="drive-d-free">304.5 GB Free</span>
+                </div>
+                <div class="meter-bar">
+                  <div class="meter-fill drive-fill" id="drive-d-bar" style="width: 11%;"></div>
+                </div>
+                <div class="drive-total" id="drive-d-total">37.3 GB used of 341.8 GB</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hardware Telemetry Grid -->
+          <div class="system-grid">
+            
+            <!-- Battery Card -->
+            <div class="sys-card">
+              <div class="card-header">
+                <span class="card-icon">🔋</span>
+                <span class="card-title">Battery</span>
+                <span class="card-badge" id="hud-battery-status">Charging ⚡</span>
+              </div>
+              <div class="card-val" id="hud-battery-val">97%</div>
+              <div class="meter-bar">
+                <div class="meter-fill battery-fill" id="hud-battery-bar" style="width: 97%;"></div>
+              </div>
+            </div>
+
+            <!-- CPU Card -->
+            <div class="sys-card">
+              <div class="card-header">
+                <span class="card-icon">⚡</span>
+                <span class="card-title">CPU Load</span>
+                <span class="card-badge">Live</span>
+              </div>
+              <div class="card-val" id="hud-cpu-val">22%</div>
+              <div class="meter-bar">
+                <div class="meter-fill cpu-fill" id="hud-cpu-bar" style="width: 22%;"></div>
+              </div>
+            </div>
+
+            <!-- RAM Card -->
+            <div class="sys-card">
+              <div class="card-header">
+                <span class="card-icon">🧠</span>
+                <span class="card-title">Memory (RAM)</span>
+                <span class="card-badge" id="hud-ram-text">6.0 / 7.9 GB</span>
+              </div>
+              <div class="card-val" id="hud-ram-val">76%</div>
+              <div class="meter-bar">
+                <div class="meter-fill ram-fill" id="hud-ram-bar" style="width: 76%;"></div>
+              </div>
+            </div>
+
+            <!-- Laptop Info -->
+            <div class="sys-card">
+              <div class="card-header">
+                <span class="card-icon">💻</span>
+                <span class="card-title">Host System</span>
+                <span class="card-badge">Windows 11</span>
+              </div>
+              <div class="card-val sys-sm" id="hud-hostname">Windows Laptop</div>
+              <div class="sys-subtext" id="hud-os">Windows 11 Home</div>
+            </div>
+          </div>
+
+          <!-- Windows Quick Action Hub -->
+          <div class="action-section">
+            <div class="section-title">Laptop Controls & Quick Actions</div>
+            <div class="action-buttons-grid">
+              <button class="sys-action-btn" data-action="lock">
+                <span class="btn-icon">🔒</span>
+                <span>Lock Laptop</span>
+              </button>
+              <button class="sys-action-btn" data-action="take-screenshot">
+                <span class="btn-icon">📸</span>
+                <span>Snipping Tool</span>
+              </button>
+              <button class="sys-action-btn" data-action="clean-storage">
+                <span class="btn-icon">🧹</span>
+                <span>Storage Clean</span>
+              </button>
+              <button class="sys-action-btn" data-action="mute-toggle">
+                <span class="btn-icon">🔇</span>
+                <span>Toggle Mute</span>
+              </button>
+              <button class="sys-action-btn" data-action="volume-up">
+                <span class="btn-icon">🔊</span>
+                <span>Volume +</span>
+              </button>
+              <button class="sys-action-btn" data-action="volume-down">
+                <span class="btn-icon">🔉</span>
+                <span>Volume -</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: APP LAUNCHER & BRAVE BROWSER -->
+        <section class="tab-content" id="tab-tools">
+          <div class="section-title">Launch Windows Applications</div>
+          <div class="apps-grid">
+            <!-- News & Trade Live Hub Button -->
+            <button class="app-btn app-news" data-app="news">
+              <div class="app-icon-wrap" style="background: linear-gradient(135deg, #0ea5e9, #6366f1);">📰</div>
+              <span>News & Trade</span>
+            </button>
+            <!-- WhatsApp Highlighted -->
+            <button class="app-btn app-whatsapp" data-app="whatsapp">
+              <div class="app-icon-wrap" style="background: linear-gradient(135deg, #25d366, #128c7e);">💬</div>
+              <span>WhatsApp</span>
+            </button>
+            <!-- YouTube Highlighted -->
+            <button class="app-btn app-youtube" data-app="youtube">
+              <div class="app-icon-wrap" style="background: linear-gradient(135deg, #ff0000, #cc0000);">📺</div>
+              <span>YouTube</span>
+            </button>
+            <!-- Brave Browser Highlighted -->
+            <button class="app-btn app-brave" data-app="brave">
+              <div class="app-icon-wrap" style="background: linear-gradient(135deg, #fb542b, #ff763b);">🦁</div>
+              <span>Brave</span>
+            </button>
+            <button class="app-btn" data-app="notepad">
+              <div class="app-icon-wrap" style="background: #2563eb;">📝</div>
+              <span>Notepad</span>
+            </button>
+            <button class="app-btn" data-app="calculator">
+              <div class="app-icon-wrap" style="background: #10b981;">🧮</div>
+              <span>Calculator</span>
+            </button>
+            <button class="app-btn" data-app="vscode">
+              <div class="app-icon-wrap" style="background: #0284c7;">💻</div>
+              <span>VS Code</span>
+            </button>
+            <button class="app-btn" data-app="edge">
+              <div class="app-icon-wrap" style="background: #3b82f6;">🌐</div>
+              <span>Edge</span>
+            </button>
+            <button class="app-btn" data-app="explorer">
+              <div class="app-icon-wrap" style="background: #eab308;">📁</div>
+              <span>Explorer</span>
+            </button>
+            <button class="app-btn" data-app="powershell">
+              <div class="app-icon-wrap" style="background: #1e293b;">⌨️</div>
+              <span>Terminal</span>
+            </button>
+            <button class="app-btn" data-app="taskmgr">
+              <div class="app-icon-wrap" style="background: #6366f1;">📈</div>
+              <span>Task Mgr</span>
+            </button>
+            <button class="app-btn" data-app="settings">
+              <div class="app-icon-wrap" style="background: #64748b;">⚙️</div>
+              <span>Settings</span>
+            </button>
+            <button class="app-btn" data-app="spotify">
+              <div class="app-icon-wrap" style="background: #1db954;">🎵</div>
+              <span>Spotify</span>
+            </button>
+          </div>
+
+          <!-- Quick Timer Section -->
+          <div class="section-title" style="margin-top: 16px;">Dynamic Island Timer</div>
+          <div class="timer-widget-card">
+            <div class="timer-presets">
+              <button class="preset-btn" data-minutes="1">1 min</button>
+              <button class="preset-btn" data-minutes="5">5 min</button>
+              <button class="preset-btn" data-minutes="15">15 min</button>
+              <button class="preset-btn" data-minutes="25">25 min (Pomodoro)</button>
+            </div>
+            <div class="custom-timer-row">
+              <input type="number" id="custom-minutes-input" min="1" max="180" placeholder="Custom mins" value="10">
+              <button class="start-timer-btn" id="btn-start-timer">Start Timer on Island</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: QUICK NOTES & CLIPBOARD -->
+        <section class="tab-content" id="tab-notes">
+          <div class="notes-container">
+            <div class="notes-header">
+              <span class="section-title" style="margin: 0;">Quick Scratchpad</span>
+              <span class="notes-saved-label" id="notes-status">Auto-saved</span>
+            </div>
+            <textarea id="quick-notes-textarea" class="quick-notes-area" placeholder="Type quick notes, ideas, or reminders here. Tommy remembers them on your laptop..."></textarea>
+            <div class="notes-footer">
+              <button class="note-action-btn" id="btn-clear-notes">Clear</button>
+              <button class="note-action-btn" id="btn-copy-notes">Copy to Clipboard</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SETTINGS & GEMINI AI CONFIGURATION -->
+        <section class="tab-content" id="tab-settings">
+          <div class="settings-list">
+            
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label">Voice Response</div>
+                <div class="setting-desc">Tommy reads out AI answers with speech synthesis</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-voice-enabled" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label">Auto-Shrink to Pill When Idle</div>
+                <div class="setting-desc">Smoothly shrink back to compact Dynamic Island pill when inactive</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-auto-shrink" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label">Idle Inactivity Timeout</div>
+                <div class="setting-desc">Time before island returns to compact floating pill</div>
+              </div>
+              <select id="setting-idle-timeout" class="setting-dropdown">
+                <option value="6000">6 Seconds (Fast)</option>
+                <option value="10000" selected>10 Seconds (Recommended)</option>
+                <option value="15000">15 Seconds</option>
+                <option value="30000">30 Seconds</option>
+                <option value="60000">1 Minute</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label">Default Idle State</div>
+                <div class="setting-desc">Initial state on startup or launch</div>
+              </div>
+              <select id="setting-startup-state" class="setting-dropdown">
+                <option value="compact" selected>Compact Pill (Docked / Floating)</option>
+                <option value="hub">Expanded JAX AI Hub</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label">AI Intelligence Engine</div>
+                <div class="setting-desc">Trained offline assistant or Google Gemini Cloud AI</div>
+              </div>
+              <select id="setting-ai-mode" class="setting-dropdown">
+                <option value="gemini" selected>Google Gemini AI (Trained & Intelligent)</option>
+                <option value="builtin">Built-in Offline Engine</option>
+              </select>
+            </div>
+
+            <div class="setting-item" id="api-key-container">
+              <div class="setting-info">
+                <div class="setting-label">Google Gemini API Key</div>
+                <div class="setting-desc">Power Tommy with Gemini 1.5/2.0 Flash (saved locally)</div>
+              </div>
+              <input type="password" id="setting-api-key" class="setting-input" placeholder="Paste Gemini API Key here">
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label">Default Web Browser</div>
+                <div class="setting-desc">Preferred browser for links and app launcher</div>
+              </div>
+              <div class="shortcut-tag" style="color: #fb542b;">Brave Browser</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-label">Dynamic Island Shortcut</div>
+                <div class="setting-desc">Summon Tommy from anywhere on Windows</div>
+              </div>
+              <div class="shortcut-tag">Ctrl + Shift + Space</div>
+            </div>
+
+            <div class="setting-item">
+              <button class="save-settings-btn" id="btn-save-settings">Save Settings</button>
+              <button class="quit-app-btn" id="btn-quit-app">Exit Tommy AI</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

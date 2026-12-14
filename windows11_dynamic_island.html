@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows 11 Dynamic Island - Fluent UI Concept</title>
+  <style>
+    /* -------------------------------------------------------------
+       CSS RESET & VARIABLES
+       ------------------------------------------------------------- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    :root {
+      --font-fluent: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+      --island-bg: #000000;
+      --island-border: rgba(255, 255, 255, 0.16);
+      --island-border-hover: rgba(255, 255, 255, 0.28);
+      --island-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25);
+      --island-shadow: 0 16px 38px -6px rgba(0, 0, 0, 0.7), 0 4px 14px rgba(0, 0, 0, 0.45);
+      --island-focus: #60cdff;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.68);
+      --text-tertiary: rgba(255, 255, 255, 0.42);
+      --accent-teams: #5b5fc7;
+      --accent-teams-green: #23a55a;
+      --accent-spotify: #1ed760;
+      --accent-timer: #ff8c00;
+      --accent-download: #0098ff;
+      --accent-message: #8764b8;
+      --spring-easing: cubic-bezier(0.34, 1.38, 0.64, 1);
+      --spring-duration: 380ms;
+      --fade-duration: 180ms;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, #151b28 0%, #0a0d14 100%);
+      font-family: var(--font-fluent);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* -------------------------------------------------------------
+       TOP DEMO CONTROLS BAR
+       ------------------------------------------------------------- */
+    .demo-header {
+      width: 100%;
+      max-width: 1120px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .demo-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .win-logo-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #0078d4, #00c7fd);
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(0, 120, 212, 0.4);
+    }
+
+    .win-logo-pill svg {
+      width: 16px;
+      height: 16px;
+      fill: #ffffff;
+    }
+
+    .demo-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      background: rgba(96, 205, 255, 0.15);
+      border: 1px solid rgba(96, 205, 255, 0.3);
+      color: #60cdff;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .state-switcher {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .state-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .state-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .state-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      font-weight: 600;
+    }
+
+    .state-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    .demo-toggles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tool-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tool-btn.active {
+      background: #0078d4;
+      border-color: #0098ff;
+      color: #ffffff;
+    }
+
+    .tool-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    /* -------------------------------------------------------------
+       LAPTOP MOCKUP FRAME
+       ------------------------------------------------------------- */
+    .laptop-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      perspective: 1400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Outer Lid / Bezel */
+    .laptop-lid {
+      width: 100%;
+      background: #11141a;
+      border-radius: 20px 20px 6px 6px;
+      padding: 14px 14px 0 14px;
+      box-shadow: 
+        0 30px 80px -15px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      position: relative;
+      transition: all 0.4s ease;
+    }
+
+    /* Top Bezel Webcam Notch Area */
+    .webcam-housing {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .webcam-lens {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #000;
+      border: 1px solid #2a313d;
+      box-shadow: inset 0 0 2px #0088ff;
+    }
+
+    .webcam-led {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #16202c;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .webcam-led.active {
+      background: #23a55a;
+      box-shadow: 0 0 6px #23a55a;
+    }
+
+    /* Laptop Screen (Windows 11 Desktop) */
+    .screen-display {
+      position: relative;
+      width: 100%;
+      height: 600px;
+      border-radius: 10px 10px 0 0;
+      overflow: hidden;
+      background: #000;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.4s ease;
+    }
+
+    /* Laptop Base / Deck hint at bottom */
+    .laptop-base {
+      width: 105%;
+      height: 18px;
+      background: linear-gradient(180deg, #2b303c 0%, #171a21 100%);
+      border-radius: 0 0 16px 16px;
+      box-shadow: 
+        0 24px 40px rgba(0, 0, 0, 0.75),
+        0 2px 4px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .laptop-notch {
+      width: 90px;
+      height: 5px;
+      background: #14171d;
+      border-radius: 0 0 6px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* -------------------------------------------------------------
+       WINDOWS 11 DESKTOP & WALLPAPER
+       ------------------------------------------------------------- */
+    .desktop-wallpaper {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      transition: opacity 0.5s ease;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Dark Mode Wallpaper: Authentic Procedural Windows 11 Dark Bloom */
+    .wallpaper-dark {
+      background: 
+        radial-gradient(ellipse 65% 55% at 50% 68%, rgba(0, 102, 255, 0.45) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 45% at 65% 55%, rgba(138, 43, 226, 0.4) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 35% 60%, rgba(0, 210, 255, 0.35) 0%, transparent 60%),
+        radial-gradient(circle at 50% 100%, #050811 0%, #090e18 45%, #05070c 100%);
+      opacity: 1;
+    }
+
+    /* Bloom ribbon art effect */
+    .bloom-svg {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 640px;
+      height: 480px;
+      opacity: 0.85;
+      pointer-events: none;
+      filter: drop-shadow(0 20px 40px rgba(0, 70, 200, 0.4));
+      transition: filter 0.4s ease, opacity 0.4s ease;
+    }
+
+    /* Light Mode Wallpaper: Windows 11 Light Bloom */
+    .wallpaper-light {
+      background: 
+        radial-gradient(ellipse 65% 55% at 50% 65%, rgba(100, 185, 255, 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 45% at 62% 52%, rgba(180, 140, 255, 0.4) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 38% 58%, rgba(70, 220, 255, 0.45) 0%, transparent 60%),
+        radial-gradient(circle at 50% 100%, #d8e5f5 0%, #ebf2fa 45%, #f6f9fc 100%);
+      opacity: 0;
+    }
+
+    .light-theme .wallpaper-dark { opacity: 0; }
+    .light-theme .wallpaper-light { opacity: 1; }
+    .light-theme .bloom-svg {
+      filter: drop-shadow(0 15px 35px rgba(0, 140, 255, 0.25));
+    }
+
+    /* Desktop Icons */
+    .desktop-icons {
+      position: relative;
+      z-index: 2;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 80px;
+    }
+
+    .desktop-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .light-theme .desktop-icon:hover {
+      background: rgba(0, 0, 0, 0.06);
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .desktop-icon svg {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    .desktop-icon-label {
+      font-size: 11px;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      text-align: center;
+      line-height: 1.1;
+      font-weight: 400;
+    }
+
+    .light-theme .desktop-icon-label {
+      color: #1a1a1a;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+
+    /* -------------------------------------------------------------
+       WINDOWS 11 DYNAMIC ISLAND
+       ------------------------------------------------------------- */
+    .dynamic-island-anchor {
+      position: absolute;
+      top: 14px; /* Floating gap from top edge, NOT attached like a macOS notch */
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+    }
+
+    .dynamic-island {
+      position: relative;
+      background: var(--island-bg);
+      border: 1px solid var(--island-border);
+      box-shadow: var(--island-shadow), var(--island-highlight);
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Spring-like transition on width, height, and border-radius */
+      transition: 
+        width var(--spring-duration) var(--spring-easing),
+        height var(--spring-duration) var(--spring-easing),
+        border-radius var(--spring-duration) var(--spring-easing),
+        border-color 0.2s ease,
+        box-shadow 0.25s ease;
+      will-change: width, height, border-radius;
+    }
+
+    .dynamic-island:hover {
+      border-color: var(--island-border-hover);
+      box-shadow: 
+        0 18px 42px -6px rgba(0, 0, 0, 0.8),
+        0 6px 18px rgba(0, 0, 0, 0.55),
+        var(--island-highlight);
+    }
+
+    /* Keyboard focus ring (Fluent style) */
+    .dynamic-island:focus-visible {
+      outline: 2px solid var(--island-focus);
+      outline-offset: 3px;
+    }
+
+    /* Content Transition Layer */
+    .island-content-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Compact & Expanded Containers */
+    .view-compact,
+    .view-expanded {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-2px) scale(0.97);
+      pointer-events: none;
+      /* Content fades in after the resize finishes */
+      transition: 
+        opacity var(--fade-duration) ease,
+        transform var(--fade-duration) cubic-bezier(0.2, 0, 0.2, 1),
+        visibility var(--fade-duration);
+    }
+
+    /* When visible and resize is complete */
+    .view-compact.active,
+    .view-expanded.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* While the island is mid-resizing, content stays faded out */
+    .dynamic-island.is-resizing .view-compact,
+    .dynamic-island.is-resizing .view-expanded {
+      opacity: 0 !important;
+      transform: scale(0.95) !important;
+      transition: opacity 80ms ease, transform 80ms ease !important;
+      pointer-events: none !important;
+    }
+
+    /* -------------------------------------------------------------
+       STATE DIMENSIONS (COMPACT VS EXPANDED)
+       ------------------------------------------------------------- */
+    /* State 1: Call */
+    .island-state-call.island-compact {
+      width: 224px;
+      height: 38px;
+      border-radius: 9999px;
+    }
+    .island-state-call.island-expanded {
+      width: 388px;
+      height: 94px; /* max 2 rows */
+      border-radius: 26px;
+    }
+
+    /* State 2: Music */
+    .island-state-music.island-compact {
+      width: 242px;
+      height: 38px;
+      border-radius: 9999px;
+    }
+    .island-state-music.island-expanded {
+      width: 412px;
+      height: 96px; /* max 2 rows */
+      border-radius: 26px;
+    }
+
+    /* State 3: Timer */
+    .island-state-timer.island-compact {
+      width: 198px;
+      height: 38px;
+      border-radius: 9999px;
+    }
+    .island-state-timer.island-expanded {
+      width: 370px;
+      height: 88px; /* max 2 rows */
+      border-radius: 24px;
+    }
+
+    /* State 4: Download */
+    .island-state-download.island-compact {
+      width: 248px;
+      height: 38px;
+      border-radius: 9999px;
+    }
+    .island-state-download.island-expanded {
+      width: 396px;
+      height: 90px; /* max 2 rows */
+      border-radius: 26px;
+    }
+
+    /* State 5: Message */
+    .island-state-message.island-compact {
+      width: 264px;
+      height: 38px;
+      border-radius: 9999px;
+    }
+    .island-state-message.island-expanded {
+      width: 420px;
+      height: 92px; /* max 2 rows */
+      border-radius: 26px;
+    }
+
+    /* -------------------------------------------------------------
+       COMPACT ROWS (1 Line for each state)
+       ------------------------------------------------------------- */
+    .compact-row {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .compact-left, .compact-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .compact-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12.5px;
+      color: #ffffff;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+    }
+
+    .compact-sub {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 400;
+    }
+
+    /* Waveform visualizer mini bars */
+    .sound-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      padding-bottom: 1px;
+    }
+
+    .sound-bar {
+      width: 2.5px;
+      background: var(--accent-spotify);
+      border-radius: 99px;
+      animation: barJump 0.8s ease-in-out infinite alternate;
+    }
+    .sound-bar:nth-child(1) { height: 6px; animation-delay: 0.1s; }
+    .sound-bar:nth-child(2) { height: 13px; animation-delay: 0.3s; }
+    .sound-bar:nth-child(3) { height: 8px; animation-delay: 0.15s; }
+    .sound-bar:nth-child(4) { height: 11px; animation-delay: 0.45s; }
+
+    .sound-bars.call-bars .sound-bar {
+      background: #23a55a;
+    }
+
+    .sound-bars.paused .sound-bar {
+      animation-play-state: paused;
+      height: 4px !important;
+    }
+
+    @keyframes barJump {
+      0% { height: 3px; }
+      100% { height: 14px; }
+    }
+
+    /* Avatar Circles */
+    .avatar-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #5b5fc7, #7b83eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .avatar-circle.avatar-teams {
+      background: linear-gradient(135deg, #107c41, #23a55a);
+    }
+
+    .avatar-circle.avatar-user {
+      background: linear-gradient(135deg, #8764b8, #b197fc);
+    }
+
+    /* Mini Progress Ring */
+    .ring-svg {
+      width: 17px;
+      height: 17px;
+      transform: rotate(-90deg);
+      flex-shrink: 0;
+    }
+    .ring-bg {
+      stroke: rgba(255, 255, 255, 0.15);
+      stroke-width: 2.2;
+      fill: none;
+    }
+    .ring-progress {
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      fill: none;
+      transition: stroke-dashoffset 0.3s ease;
+    }
+    .ring-progress.orange {
+      stroke: var(--accent-timer);
+      stroke-dasharray: 44;
+      stroke-dashoffset: 14;
+    }
+    .ring-progress.blue {
+      stroke: var(--accent-download);
+      stroke-dasharray: 44;
+      stroke-dashoffset: 9.6;
+    }
+
+    /* -------------------------------------------------------------
+       EXPANDED ROWS (Strictly max 2 rows)
+       ------------------------------------------------------------- */
+    .expanded-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 16px;
+      gap: 8px;
+    }
+
+    .row-1 {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .row-2 {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Entity Details in Row 1 */
+    .entity-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .entity-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .entity-thumb.thumb-round {
+      border-radius: 50%;
+    }
+
+    .entity-thumb img, .entity-thumb svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .online-pip {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #23a55a;
+      border: 2px solid #000;
+    }
+
+    .entity-text-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .entity-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+      letter-spacing: -0.15px;
+    }
+
+    .entity-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .metric-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Scrubber / Progress Bar */
+    .progress-track-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-bar-base {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: #ffffff;
+      transition: width 0.2s linear;
+    }
+
+    .progress-bar-fill.accent-spotify {
+      background: var(--accent-spotify);
+    }
+
+    .progress-bar-fill.accent-download {
+      background: var(--accent-download);
+    }
+
+    .progress-bar-fill.accent-timer {
+      background: var(--accent-timer);
+    }
+
+    .time-digits {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Interactive Action Buttons inside Island */
+    .island-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .island-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .island-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .island-btn:active {
+      transform: scale(0.96);
+    }
+
+    .island-btn.icon-only {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .island-btn.primary-call-end {
+      background: #d83b01;
+      border-color: #ea4a1f;
+      color: #ffffff;
+    }
+    .island-btn.primary-call-end:hover {
+      background: #e81123;
+    }
+
+    .island-btn.btn-muted {
+      background: rgba(216, 59, 1, 0.2);
+      border-color: rgba(216, 59, 1, 0.4);
+      color: #ff8c73;
+    }
+
+    .island-btn.play-circle {
+      width: 30px;
+      height: 30px;
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      padding: 0;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .island-btn.play-circle:hover {
+      background: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    .island-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .play-circle svg {
+      width: 14px;
+      height: 14px;
+      fill: #000000;
+    }
+
+    .device-pill {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .device-pill svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    /* -------------------------------------------------------------
+       WINDOWS 11 CENTERED TASKBAR
+       ------------------------------------------------------------- */
+    .taskbar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: rgba(20, 24, 33, 0.72);
+      backdrop-filter: blur(30px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .light-theme .taskbar {
+      background: rgba(243, 243, 243, 0.82);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    /* Left Widgets */
+    .taskbar-left {
+      width: 180px;
+      display: flex;
+      align-items: center;
+    }
+
+    .widget-weather-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .widget-weather-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .light-theme .widget-weather-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .weather-icon-sun {
+      width: 20px;
+      height: 20px;
+      fill: #f59e0b;
+    }
+
+    .weather-temp {
+      font-size: 12px;
+      font-weight: 500;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .weather-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .light-theme .weather-temp { color: #1a1a1a; }
+    .light-theme .weather-label { color: #666666; }
+
+    /* Center App Icons */
+    .taskbar-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .taskbar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .taskbar-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .taskbar-btn:active {
+      transform: scale(0.92);
+    }
+
+    .light-theme .taskbar-btn:hover {
+      background: rgba(0, 0, 0, 0.07);
+    }
+
+    .taskbar-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Active running indicator pill under icon */
+    .taskbar-btn.is-running::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      width: 6px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.6);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .taskbar-btn.is-active::after {
+      width: 16px;
+      background: #0078d4;
+    }
+
+    .light-theme .taskbar-btn.is-running::after {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .light-theme .taskbar-btn.is-active::after {
+      background: #0067b8;
+    }
+
+    /* Right System Tray & Clock */
+    .taskbar-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tray-btn {
+      padding: 4px 6px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      font-size: 11px;
+      color: #ffffff;
+    }
+
+    .tray-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .light-theme .tray-btn {
+      color: #1a1a1a;
+    }
+
+    .light-theme .tray-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .tray-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .clock-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      padding: 3px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .clock-widget:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .light-theme .clock-widget:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .clock-time {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .clock-date {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.15;
+    }
+
+    .light-theme .clock-time { color: #1a1a1a; }
+    .light-theme .clock-date { color: #666666; }
+
+    .show-desktop-edge {
+      width: 6px;
+      height: 28px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: 4px;
+    }
+
+    .light-theme .show-desktop-edge {
+      border-left-color: rgba(0, 0, 0, 0.1);
+    }
+
+    /* -------------------------------------------------------------
+       KEYBOARD HINTS FOOTER
+       ------------------------------------------------------------- */
+    .keyboard-guide {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .key-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    kbd {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* -------------------------------------------------------------
+       PREFERS-REDUCED-MOTION SUPPORT
+       ------------------------------------------------------------- */
+    @media (prefers-reduced-motion: reduce) {
+      .dynamic-island {
+        transition: none !important;
+      }
+      .view-compact,
+      .view-expanded {
+        transition: opacity 0.05s ease !important;
+        transform: none !important;
+      }
+      .sound-bar {
+        animation: none !important;
+      }
+    }
+
+    /* Manual Reduced Motion Class Override */
+    body.reduced-motion .dynamic-island {
+      transition: none !important;
+    }
+    body.reduced-motion .view-compact,
+    body.reduced-motion .view-expanded {
+      transition: opacity 0.05s ease !important;
+      transform: none !important;
+    }
+    body.reduced-motion .sound-bar {
+      animation: none !important;
+    }
+
+    /* Responsive scaling */
+    @media (max-width: 900px) {
+      .screen-display {
+        height: 520px;
+      }
+      .state-switcher {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP DEMO CONTROL BAR -->
+  <header class="demo-header" role="region" aria-label="Interactive Controls">
+    <div class="demo-title-group">
+      <div class="win-logo-pill" aria-hidden="true">
+        <svg viewBox="0 0 16 16"><path d="M0 2.257l6.516-.893v6.332H0V2.257zm0 7.377h6.516v6.331L0 15.072V9.634zm7.256-8.232L16 0v7.696H7.256V1.402zm0 8.232H16V16l-8.744-1.232V9.634z"/></svg>
+      </div>
+      <div class="demo-title">
+        Windows 11 Dynamic Island
+        <span class="demo-tag">Fluent Concept</span>
+      </div>
+    </div>
+
+    <!-- State Switcher: [call, music, timer, download, message] -->
+    <nav class="state-switcher" role="tablist" aria-label="Dynamic Island States">
+      <button class="state-btn active" data-state="call" role="tab" aria-selected="true" id="tab-call">
+        <svg viewBox="0 0 16 16"><path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 0 0 4.168 6.608 17.569 17.569 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.678.678 0 0 0-.58-.122l-2.19.547a1.745 1.745 0 0 1-1.657-.459L5.482 8.062a1.745 1.745 0 0 1-.46-1.657l.548-2.19a.678.678 0 0 0-.122-.58L3.654 1.328z"/></svg>
+        Call
+      </button>
+      <button class="state-btn" data-state="music" role="tab" aria-selected="false" id="tab-music">
+        <svg viewBox="0 0 16 16"><path d="M9 13c0 1.105-1.12 2-2.5 2S4 14.105 4 13s1.12-2 2.5-2 2.5.895 2.5 2z"/><path fill-rule="evenodd" d="M9 3v10H8V3h1z"/><path d="M8 2.82a1 1 0 0 1 .804-.98l3-1A1 1 0 0 1 13 1.82V4a1 1 0 0 1-.804.98l-3 1A1 1 0 0 1 8 4.98V2.82z"/></svg>
+        Music
+      </button>
+      <button class="state-btn" data-state="timer" role="tab" aria-selected="false" id="tab-timer">
+        <svg viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg>
+        Timer
+      </button>
+      <button class="state-btn" data-state="download" role="tab" aria-selected="false" id="tab-download">
+        <svg viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+        Download
+      </button>
+      <button class="state-btn" data-state="message" role="tab" aria-selected="false" id="tab-message">
+        <svg viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h9.586a1 1 0 0 1 .707.293l2.853 2.853a.5.5 0 0 0 .854-.353V2a1 1 0 0 0-1-1H2z"/></svg>
+        Message
+      </button>
+    </nav>
+
+    <!-- Settings & Quick Toggles -->
+    <div class="demo-toggles">
+      <button class="tool-btn" id="toggle-expand" aria-label="Toggle Expand / Collapse Island">
+        <svg viewBox="0 0 16 16"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 1 0V2h3.5a.5.5 0 0 0 0-1h-4zm13 0a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0V2h-3.5a.5.5 0 0 1 0-1h4a.5.5 0 0 1 .5.5zm0 14a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-1 0v3.5h-3.5a.5.5 0 0 0 0 1h4zm-13 0a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 1 0v3.5h3.5a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5z"/></svg>
+        <span id="expand-label">Expand</span>
+      </button>
+
+      <button class="tool-btn" id="toggle-theme" aria-label="Toggle Windows 11 Dark / Light Theme">
+        <svg id="theme-icon" viewBox="0 0 16 16"><path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"/></svg>
+        <span id="theme-label">Light Desktop</span>
+      </button>
+
+      <button class="tool-btn" id="toggle-motion" aria-label="Toggle Spring Motion or Reduced Motion">
+        <svg viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445z"/></svg>
+        <span id="motion-label">Spring: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LAPTOP MOCKUP STAGE -->
+  <main class="laptop-stage">
+    
+    <!-- Laptop Lid Frame -->
+    <div class="laptop-lid" id="laptop-lid">
+      
+      <!-- Webcam Housing (Top Bezel) -->
+      <div class="webcam-housing" title="Webcam & Privacy Indicator">
+        <div class="webcam-lens"></div>
+        <div class="webcam-led active" id="webcam-indicator" title="Camera/Mic In Use"></div>
+      </div>
+
+      <!-- Screen Display (Windows 11 Desktop) -->
+      <div class="screen-display" id="screen-display">
+        
+        <!-- Wallpapers (Dark and Light) -->
+        <div class="desktop-wallpaper wallpaper-dark" id="wp-dark">
+          <!-- Windows 11 Signature Bloom Petals SVG -->
+          <svg class="bloom-svg" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.95" style="mix-blend-mode: screen;">
+              <path d="M400 380C340 330 240 360 210 430C180 500 240 540 330 550C420 560 520 510 560 450C600 390 560 330 500 310C440 290 380 320 370 350C360 380 390 410 420 410C450 410 470 390 470 370" fill="url(#bloom-grad-1)"/>
+              <path d="M410 260C360 210 260 250 250 340C240 430 320 490 410 490C500 490 590 430 610 350C630 270 570 190 490 180C410 170 350 220 340 280" fill="url(#bloom-grad-2)"/>
+              <path d="M380 220C320 180 230 230 220 310C210 390 280 440 360 450C440 460 530 400 550 330C570 260 510 180 430 170" fill="url(#bloom-grad-3)"/>
+            </g>
+            <defs>
+              <radialGradient id="bloom-grad-1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(380 420) rotate(25) scale(260 200)">
+                <stop offset="0%" stop-color="#00c8ff" stop-opacity="0.8"/>
+                <stop offset="45%" stop-color="#0055ff" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#7000ff" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="bloom-grad-2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(450 320) rotate(-45) scale(280 220)">
+                <stop offset="0%" stop-color="#38b6ff" stop-opacity="0.9"/>
+                <stop offset="50%" stop-color="#2a38ff" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#05002b" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="bloom-grad-3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(340 280) rotate(50) scale(220 180)">
+                <stop offset="0%" stop-color="#80d5ff" stop-opacity="0.85"/>
+                <stop offset="40%" stop-color="#0066ff" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#020814" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="desktop-wallpaper wallpaper-light" id="wp-light"></div>
+
+        <!-- Desktop Pinned Shortcuts -->
+        <div class="desktop-icons">
+          <div class="desktop-icon" tabindex="0" title="Recycle Bin">
+            <svg viewBox="0 0 32 32">
+              <rect x="7" y="10" width="18" height="18" rx="3" fill="#e0e8f0" stroke="#78889b" stroke-width="1.5"/>
+              <path d="M5 8h22M11 8V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3" stroke="#485c72" stroke-width="1.8" fill="none"/>
+              <line x1="12" y1="14" x2="12" y2="24" stroke="#a0b0c0" stroke-width="1.5"/>
+              <line x1="16" y1="14" x2="16" y2="24" stroke="#a0b0c0" stroke-width="1.5"/>
+              <line x1="20" y1="14" x2="20" y2="24" stroke="#a0b0c0" stroke-width="1.5"/>
+            </svg>
+            <span class="desktop-icon-label">Recycle Bin</span>
+          </div>
+
+          <div class="desktop-icon" tabindex="0" title="This PC">
+            <svg viewBox="0 0 32 32">
+              <rect x="4" y="5" width="24" height="16" rx="2" fill="#0078d4"/>
+              <rect x="6" y="7" width="20" height="12" rx="1" fill="#c7e0f4"/>
+              <path d="M12 25h8M16 21v4" stroke="#505a69" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9" y="25" width="14" height="2" rx="1" fill="#707c8d"/>
+            </svg>
+            <span class="desktop-icon-label">This PC</span>
+          </div>
+
+          <div class="desktop-icon" tabindex="0" title="Microsoft Edge">
+            <svg viewBox="0 0 32 32">
+              <circle cx="16" cy="16" r="13" fill="url(#edge-circle)"/>
+              <path d="M16 5c6.075 0 11 4.925 11 11 0 4.142-2.3 7.747-5.69 9.585-2.062-2.124-3.31-5.02-3.31-8.585 0-4.418 2.015-8 5-9.5C21.144 6.294 18.683 5.5 16 5.5c-5.799 0-10.5 4.701-10.5 10.5 0 2.222.69 4.283 1.868 5.986C8.895 20.353 10.5 18.337 10.5 16c0-3.314 2.462-6 5.5-6z" fill="#ffffff" opacity="0.9"/>
+              <defs>
+                <linearGradient id="edge-circle" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0078d4"/>
+                  <stop offset="0.5" stop-color="#00bcf2"/>
+                  <stop offset="1" stop-color="#23a55a"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="desktop-icon-label">Edge</span>
+          </div>
+        </div>
+
+        <!-- =======================================================
+             DYNAMIC ISLAND (FLOATING TOP-CENTER WITH SMALL GAP)
+             ======================================================= -->
+        <div class="dynamic-island-anchor">
+          <div 
+            class="dynamic-island island-state-call island-compact" 
+            id="dynamic-island"
+            tabindex="0"
+            role="button"
+            aria-expanded="false"
+            aria-live="polite"
+            aria-label="Windows 11 Dynamic Island. Click or press Enter to expand."
+          >
+            <div class="island-content-stage">
+
+              <!-- =================================================
+                   STATE 1: CALL (Teams Phone Link)
+                   ================================================= -->
+              
+              <!-- Call: Compact Version (1 line) -->
+              <div class="view-compact active" data-state-view="call">
+                <div class="compact-row">
+                  <div class="compact-left">
+                    <div class="avatar-circle avatar-teams" aria-hidden="true">SN</div>
+                    <span class="compact-text">Satya Nadella</span>
+                  </div>
+                  <div class="compact-right">
+                    <span class="compact-sub" id="call-time-compact">04:18</span>
+                    <div class="sound-bars call-bars" aria-label="Call audio active">
+                      <div class="sound-bar"></div>
+                      <div class="sound-bar"></div>
+                      <div class="sound-bar"></div>
+                      <div class="sound-bar"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Call: Expanded Version (Strictly Max 2 Rows) -->
+              <div class="view-expanded" data-state-view="call">
+                <div class="expanded-container">
+                  <!-- Row 1: Caller identity, status, live duration -->
+                  <div class="row-1">
+                    <div class="entity-group">
+                      <div class="entity-thumb thumb-round">
+                        <div class="avatar-circle avatar-teams" style="width:36px; height:36px; font-size:13px;">SN</div>
+                        <span class="online-pip"></span>
+                      </div>
+                      <div class="entity-text-block">
+                        <span class="entity-title">Satya Nadella</span>
+                        <span class="entity-desc">Microsoft Teams • Audio Call</span>
+                      </div>
+                    </div>
+                    <div class="metric-badge">
+                      <div class="sound-bars call-bars" style="height:10px; margin-right:2px;">
+                        <div class="sound-bar" style="width:2px;"></div>
+                        <div class="sound-bar" style="width:2px;"></div>
+                        <div class="sound-bar" style="width:2px;"></div>
+                      </div>
+                      <span id="call-time-expanded">04:18</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: Action buttons (Mute, Audio Device, End Call) -->
+                  <div class="row-2">
+                    <div class="island-btn-group">
+                      <button class="island-btn" id="btn-call-mute" aria-label="Mute Microphone">
+                        <svg viewBox="0 0 16 16"><path d="M3.5 6.5A.5.5 0 0 1 4 7v1a4 4 0 0 0 8 0V7a.5.5 0 0 1 1 0v1a5 5 0 0 1-4.5 4.975V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 .5-.5z"/><path d="M10 8a2 2 0 1 1-4 0V3a2 2 0 1 1 4 0v5z"/></svg>
+                        <span id="mute-label">Mute</span>
+                      </button>
+                      <button class="island-btn icon-only" title="Surface Headphones (Audio output)" aria-label="Audio Output Device">
+                        <svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 0 0-5 5v4.5A2.5 2.5 0 0 0 5.5 15H6a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-.5V8a3.5 3.5 0 1 1 7 0v2H12a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h.5a2.5 2.5 0 0 0 2.5-2.5V8a5 5 0 0 0-5-5z"/></svg>
+                      </button>
+                    </div>
+
+                    <div class="island-btn-group">
+                      <button class="island-btn primary-call-end" id="btn-call-end" aria-label="End Call">
+                        <svg viewBox="0 0 16 16"><path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 0 0 4.168 6.608 17.569 17.569 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.678.678 0 0 0-.58-.122l-2.19.547a1.745 1.745 0 0 1-1.657-.459L5.482 8.062a1.745 1.745 0 0 1-.46-1.657l.548-2.19a.678.678 0 0 0-.122-.58L3.654 1.328z"/></svg>
+                        End Call
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <!-- =================================================
+                   STATE 2: MUSIC (Spotify / Media Player)
+                   ================================================= -->
+              
+              <!-- Music: Compact Version (1 line) -->
+              <div class="view-compact" data-state-view="music">
+                <div class="compact-row">
+                  <div class="compact-left">
+                    <div class="entity-thumb" style="width:20px; height:20px; border-radius:4px;">
+                      <svg viewBox="0 0 20 20" style="background:#111;">
+                        <circle cx="10" cy="10" r="10" fill="#1ed760"/>
+                        <path d="M14.5 9.2c-2.4-.7-6.2-.8-8.5-.1-.4.1-.7-.1-.9-.5-.1-.4.1-.7.5-.9 2.6-.8 6.8-.7 9.5.1.4.1.6.5.4.9-.1.4-.6.6-1 .5zm-.3 2.5c-2-.6-5-.7-6.9-.1-.3.1-.6-.1-.7-.4-.1-.3.1-.6.4-.7 2.2-.7 5.5-.6 7.8.1.3.1.5.5.4.8-.1.3-.5.4-.8.3zm-.6 2.4c-1.6-.5-3.9-.6-5.4-.1-.3.1-.5-.1-.6-.3-.1-.3.1-.5.3-.6 1.7-.5 4.3-.4 6.1.1.2.1.4.4.3.7-.1.2-.4.3-.7.2z" fill="#000"/>
+                      </svg>
+                    </div>
+                    <span class="compact-text">Starboy • The Weeknd</span>
+                  </div>
+                  <div class="compact-right">
+                    <div class="sound-bars" id="music-bars-compact" aria-label="Music playing">
+                      <div class="sound-bar"></div>
+                      <div class="sound-bar"></div>
+                      <div class="sound-bar"></div>
+                      <div class="sound-bar"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Music: Expanded Version (Strictly Max 2 Rows) -->
+              <div class="view-expanded" data-state-view="music">
+                <div class="expanded-container">
+                  <!-- Row 1: Album art, track info, timeline scrubber -->
+                  <div class="row-1">
+                    <div class="entity-group">
+                      <div class="entity-thumb" style="background: linear-gradient(135deg, #e50914, #221f1f);">
+                        <svg viewBox="0 0 32 32">
+                          <circle cx="16" cy="16" r="14" fill="#1ed760"/>
+                          <path d="M22 14.5c-3.5-1-9-1.2-12.2-.2-.5.2-1.1-.1-1.2-.6-.2-.5.1-1.1.6-1.2 3.8-1.2 9.8-1 13.8.2.5.2.8.7.6 1.2-.1.5-.7.8-1.2.6zm-.4 3.7c-2.9-.9-7.3-1-10.1-.2-.4.1-.9-.1-1.1-.6-.1-.4.1-.9.6-1.1 3.2-.9 8.1-.8 11.4.2.4.1.7.6.5 1.1-.1.4-.6.7-1.1.6zm-.9 3.5c-2.4-.7-5.7-.9-7.9-.2-.4.1-.7-.1-.9-.5-.1-.4.1-.7.5-.9 2.6-.7 6.3-.6 9 .2.3.1.5.5.4.9-.1.3-.5.6-.9.5z" fill="#000"/>
+                        </svg>
+                      </div>
+                      <div class="entity-text-block">
+                        <span class="entity-title">Starboy (feat. Daft Punk)</span>
+                        <span class="entity-desc">The Weeknd • Spotify</span>
+                      </div>
+                    </div>
+                    
+                    <!-- Scrubber Timeline -->
+                    <div class="progress-track-wrapper" style="max-width:140px;">
+                      <span class="time-digits" id="track-time-cur">2:14</span>
+                      <div class="progress-bar-base" id="music-scrubber" title="Seek track">
+                        <div class="progress-bar-fill accent-spotify" id="music-progress" style="width: 58%;"></div>
+                      </div>
+                      <span class="time-digits">3:50</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: Controls (Prev, Play/Pause, Next, Device) -->
+                  <div class="row-2">
+                    <div class="device-pill">
+                      <svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 0 0-5 5v4.5A2.5 2.5 0 0 0 5.5 15H6a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-.5V8a3.5 3.5 0 1 1 7 0v2H12a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h.5a2.5 2.5 0 0 0 2.5-2.5V8a5 5 0 0 0-5-5z"/></svg>
+                      Surface Laptop Studio 2
+                    </div>
+
+                    <div class="island-btn-group">
+                      <button class="island-btn icon-only" id="btn-music-prev" aria-label="Previous Track">
+                        <svg viewBox="0 0 16 16"><path d="M12.5 4a.5.5 0 0 0-.8-.4L6.5 7.6a.5.5 0 0 0 0 .8l5.2 4a.5.5 0 0 0 .8-.4V4zM4 3.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/></svg>
+                      </button>
+                      <button class="island-btn play-circle" id="btn-music-play" aria-label="Play or Pause">
+                        <svg id="music-play-icon" viewBox="0 0 16 16"><path d="M5.5 3.5A.5.5 0 0 1 6 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/></svg>
+                      </button>
+                      <button class="island-btn icon-only" id="btn-music-next" aria-label="Next Track">
+                        <svg viewBox="0 0 16 16"><path d="M3.5 4a.5.5 0 0 1 .8-.4l5.2 4a.5.5 0 0 1 0 .8l-5.2 4A.5.5 0 0 1 3.5 12V4zm8-.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/></svg>
+                      </button>
+                    </div>
+
+                    <div class="island-btn-group">
+                      <button class="island-btn icon-only" id="btn-music-like" title="Add to Liked Songs" aria-label="Like song">
+                        <svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <!-- =================================================
+                   STATE 3: TIMER (Focus Session / Clock)
+                   ================================================= -->
+              
+              <!-- Timer: Compact Version (1 line) -->
+              <div class="view-compact" data-state-view="timer">
+                <div class="compact-row">
+                  <div class="compact-left">
+                    <svg class="ring-svg" viewBox="0 0 20 20">
+                      <circle class="ring-bg" cx="10" cy="10" r="7"/>
+                      <circle class="ring-progress orange" id="timer-ring-compact" cx="10" cy="10" r="7"/>
+                    </svg>
+                    <span class="compact-text">Focus Session</span>
+                  </div>
+                  <div class="compact-right">
+                    <span class="compact-text" id="timer-digits-compact" style="color:var(--accent-timer); font-variant-numeric:tabular-nums; font-weight:600;">18:42</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Timer: Expanded Version (Strictly Max 2 Rows) -->
+              <div class="view-expanded" data-state-view="timer">
+                <div class="expanded-container">
+                  <!-- Row 1: Session name, circular progress indicator, remaining time -->
+                  <div class="row-1">
+                    <div class="entity-group">
+                      <div class="entity-thumb thumb-round" style="background: rgba(255, 140, 0, 0.15); border: 1px solid rgba(255, 140, 0, 0.3);">
+                        <svg viewBox="0 0 16 16" style="fill:var(--accent-timer); width:18px; height:18px;"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg>
+                      </div>
+                      <div class="entity-text-block">
+                        <span class="entity-title">Focus: UI Architecture Review</span>
+                        <span class="entity-desc">Windows Clock • Session 1 of 4</span>
+                      </div>
+                    </div>
+                    <div class="metric-badge" style="color:var(--accent-timer); border-color:rgba(255,140,0,0.3); background:rgba(255,140,0,0.12);">
+                      <span id="timer-digits-expanded">18:42</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: Controls (+5 Min, Pause/Resume, Reset) & Progress Line -->
+                  <div class="row-2">
+                    <div class="progress-bar-base" style="margin-right:8px;" title="Focus Progress">
+                      <div class="progress-bar-fill accent-timer" id="timer-progress-fill" style="width: 68%;"></div>
+                    </div>
+
+                    <div class="island-btn-group">
+                      <button class="island-btn" id="btn-timer-toggle" aria-label="Pause or Resume Timer">
+                        <svg viewBox="0 0 16 16"><path d="M5.5 3.5A.5.5 0 0 1 6 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/></svg>
+                        <span id="timer-toggle-label">Pause</span>
+                      </button>
+                      <button class="island-btn" id="btn-timer-add" aria-label="Add 5 Minutes">
+                        +5m
+                      </button>
+                      <button class="island-btn icon-only" id="btn-timer-reset" title="Reset Session" aria-label="Reset Timer">
+                        <svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <!-- =================================================
+                   STATE 4: DOWNLOAD (Edge / Store)
+                   ================================================= -->
+              
+              <!-- Download: Compact Version (1 line) -->
+              <div class="view-compact" data-state-view="download">
+                <div class="compact-row">
+                  <div class="compact-left">
+                    <svg class="ring-svg" viewBox="0 0 20 20">
+                      <circle class="ring-bg" cx="10" cy="10" r="7"/>
+                      <circle class="ring-progress blue" id="dl-ring-compact" cx="10" cy="10" r="7"/>
+                    </svg>
+                    <span class="compact-text">Win11_24H2.iso</span>
+                  </div>
+                  <div class="compact-right">
+                    <span class="compact-sub" id="dl-rate-compact">14.2 MB/s</span>
+                    <span class="compact-text" id="dl-pct-compact" style="color:var(--accent-download); font-weight:600;">78%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Download: Expanded Version (Strictly Max 2 Rows) -->
+              <div class="view-expanded" data-state-view="download">
+                <div class="expanded-container">
+                  <!-- Row 1: File name, overall percentage, download progress bar -->
+                  <div class="row-1">
+                    <div class="entity-group">
+                      <div class="entity-thumb" style="background:#0078d4;">
+                        <svg viewBox="0 0 16 16" style="fill:#fff; width:18px; height:18px;"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/></svg>
+                      </div>
+                      <div class="entity-text-block">
+                        <span class="entity-title">Windows11_Insider_x64.iso</span>
+                        <span class="entity-desc" id="dl-stats-sub">1.9 GB of 2.4 GB • Microsoft Edge</span>
+                      </div>
+                    </div>
+                    <div class="metric-badge" style="color:var(--accent-download); border-color:rgba(0,152,255,0.3); background:rgba(0,152,255,0.12);">
+                      <span id="dl-pct-expanded">78%</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: Speed metric + Actions (Pause, Cancel, Destination) -->
+                  <div class="row-2">
+                    <div class="progress-track-wrapper">
+                      <div class="progress-bar-base">
+                        <div class="progress-bar-fill accent-download" id="dl-progress-bar" style="width: 78%;"></div>
+                      </div>
+                      <span class="time-digits" id="dl-speed-badge" style="white-space:nowrap;">14.2 MB/s (34s)</span>
+                    </div>
+
+                    <div class="island-btn-group">
+                      <button class="island-btn" id="btn-dl-pause" aria-label="Pause or Resume Download">
+                        <svg viewBox="0 0 16 16"><path d="M5.5 3.5A.5.5 0 0 1 6 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/></svg>
+                        <span id="dl-pause-label">Pause</span>
+                      </button>
+                      <button class="island-btn icon-only" id="btn-dl-cancel" title="Cancel Download" aria-label="Cancel download">
+                        <svg viewBox="0 0 16 16"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <!-- =================================================
+                   STATE 5: MESSAGE (Teams / Notification)
+                   ================================================= -->
+              
+              <!-- Message: Compact Version (1 line) -->
+              <div class="view-compact" data-state-view="message">
+                <div class="compact-row">
+                  <div class="compact-left">
+                    <div class="avatar-circle avatar-user">SC</div>
+                    <span class="compact-text">Sarah Connor: Review PR?</span>
+                  </div>
+                  <div class="compact-right">
+                    <span class="compact-sub">Now</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message: Expanded Version (Strictly Max 2 Rows) -->
+              <div class="view-expanded" data-state-view="message">
+                <div class="expanded-container">
+                  <!-- Row 1: Sender info, app source, message preview snippet -->
+                  <div class="row-1">
+                    <div class="entity-group">
+                      <div class="entity-thumb thumb-round">
+                        <div class="avatar-circle avatar-user" style="width:36px; height:36px; font-size:13px;">SC</div>
+                        <span class="online-pip" style="background:#5b5fc7;"></span>
+                      </div>
+                      <div class="entity-text-block">
+                        <span class="entity-title">Sarah Connor</span>
+                        <span class="entity-desc" id="message-body">"Can you review the PR before 5 PM deploy?"</span>
+                      </div>
+                    </div>
+                    <span class="metric-badge" style="background:rgba(135,100,184,0.18); border-color:rgba(135,100,184,0.3); color:#c4b5fd;">
+                      Teams
+                    </span>
+                  </div>
+
+                  <!-- Row 2: Quick Reply actions & emojis -->
+                  <div class="row-2">
+                    <div class="island-btn-group" style="flex:1;">
+                      <button class="island-btn" id="btn-msg-reply" style="flex:1; justify-content:center;" aria-label="Reply to message">
+                        <svg viewBox="0 0 16 16"><path d="M5.921 11.9 1.353 8.62a.719.719 0 0 1 0-1.238L5.921 4.1A.716.716 0 0 1 7 4.719V6c1.5 0 6 0 7 8-2.5-4.5-7-4-7-4v1.281c0 .56-.606.898-1.079.62z"/></svg>
+                        <span id="reply-label">Quick Reply</span>
+                      </button>
+                      <button class="island-btn" id="btn-msg-thumb" aria-label="Thumbs up react">
+                        👍
+                      </button>
+                      <button class="island-btn" id="btn-msg-done" aria-label="Mark as read">
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- =======================================================
+             WINDOWS 11 CENTERED TASKBAR
+             ======================================================= -->
+        <footer class="taskbar" role="navigation" aria-label="Windows Taskbar">
+          
+          <!-- Left: Weather Widget -->
+          <div class="taskbar-left">
+            <div class="widget-weather-btn" title="72° Mostly Sunny • Widgets">
+              <svg class="weather-icon-sun" viewBox="0 0 20 20">
+                <circle cx="10" cy="10" r="4.5"/>
+                <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.34 4.34l1.42 1.42M14.24 14.24l1.42 1.42M4.34 15.66l1.42-1.42M14.24 5.76l1.42-1.42" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <div class="weather-temp">72°F</div>
+                <div class="weather-label">Sunny</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: Windows 11 App Icons -->
+          <div class="taskbar-center">
+            <!-- Start Menu Button -->
+            <div class="taskbar-btn" title="Start">
+              <svg viewBox="0 0 20 20">
+                <path d="M2.5 3l6-.8v6.8H2.5V3zm0 7.8h6v6.8l-6-.8V10.8zm7.5-8.8l7.5-1v7.8H10V2zm0 8.8h7.5v7.8l-7.5-1V10.8z" fill="#00a4ef"/>
+              </svg>
+            </div>
+
+            <!-- Windows Search -->
+            <div class="taskbar-btn" title="Search">
+              <svg viewBox="0 0 20 20" fill="none">
+                <circle cx="9" cy="9" r="5.5" stroke="#ffffff" stroke-width="1.8"/>
+                <path d="M13.5 13.5L17 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- Task View -->
+            <div class="taskbar-btn" title="Task View">
+              <svg viewBox="0 0 20 20" fill="none">
+                <rect x="3" y="4" width="7" height="12" rx="1.5" stroke="#ffffff" stroke-width="1.5"/>
+                <rect x="10" y="4" width="7" height="12" rx="1.5" fill="rgba(255,255,255,0.25)" stroke="#ffffff" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <!-- Copilot -->
+            <div class="taskbar-btn" title="Copilot">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" fill="url(#copilot-grad)"/>
+                <defs>
+                  <linearGradient id="copilot-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0078d4"/>
+                    <stop offset="0.5" stop-color="#8764b8"/>
+                    <stop offset="1" stop-color="#ffb900"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <!-- File Explorer -->
+            <div class="taskbar-btn is-running is-active" title="File Explorer">
+              <svg viewBox="0 0 20 20">
+                <path d="M3 4a1.5 1.5 0 0 1 1.5-1.5h3.8a1.5 1.5 0 0 1 1.1.47L10.9 4.5H15.5A1.5 1.5 0 0 1 17 6v8.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5V4z" fill="#ffb900"/>
+                <rect x="3" y="6.5" width="14" height="9.5" rx="1.5" fill="#fcd116"/>
+                <rect x="4.5" y="5" width="11" height="2" rx="0.5" fill="#ffffff" opacity="0.6"/>
+              </svg>
+            </div>
+
+            <!-- Microsoft Edge -->
+            <div class="taskbar-btn is-running" title="Microsoft Edge">
+              <svg viewBox="0 0 20 20">
+                <circle cx="10" cy="10" r="8" fill="url(#edge-tb)"/>
+                <defs>
+                  <linearGradient id="edge-tb" x1="2" y1="2" x2="18" y2="18">
+                    <stop stop-color="#0078d4"/>
+                    <stop offset="1" stop-color="#23a55a"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <!-- Microsoft Teams -->
+            <div class="taskbar-btn is-running" title="Microsoft Teams">
+              <svg viewBox="0 0 20 20">
+                <rect x="4" y="4" width="12" height="12" rx="3" fill="#5b5fc7"/>
+                <path d="M7.5 7h5M10 7v6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- Spotify -->
+            <div class="taskbar-btn is-running" title="Spotify">
+              <svg viewBox="0 0 20 20">
+                <circle cx="10" cy="10" r="8" fill="#1ed760"/>
+                <path d="M13.5 9.2c-2.4-.7-6.2-.8-8.5-.1-.4.1-.7-.1-.9-.5-.1-.4.1-.7.5-.9 2.6-.8 6.8-.7 9.5.1.4.1.6.5.4.9-.1.4-.6.6-1 .5zm-.3 2.5c-2-.6-5-.7-6.9-.1-.3.1-.6-.1-.7-.4-.1-.3.1-.6.4-.7 2.2-.7 5.5-.6 7.8.1.3.1.5.5.4.8-.1.3-.5.4-.8.3z" fill="#000"/>
+              </svg>
+            </div>
+
+            <!-- Settings -->
+            <div class="taskbar-btn" title="Settings">
+              <svg viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="10" r="3.2" stroke="#ffffff" stroke-width="1.8"/>
+                <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right: System Tray & Clock -->
+          <div class="taskbar-right">
+            <!-- Hidden icons chevron -->
+            <div class="tray-btn" title="Show hidden icons">
+              <svg viewBox="0 0 16 16"><path d="M3.2 10.8l4.8-4.8 4.8 4.8.9-.9L8 4.2l-5.7 5.7z"/></svg>
+            </div>
+
+            <!-- Network / Volume / Battery cluster -->
+            <div class="tray-btn" title="Internet, Sound, Battery Status">
+              <!-- Wi-Fi -->
+              <svg viewBox="0 0 16 16"><path d="M0 4.5C2.4 2.3 5.9 1 8 1s5.6 1.3 8 3.5l-1.3 1.3C12.8 4 9.9 3 8 3S3.2 4 1.3 5.8L0 4.5zm3 3C4.5 6.4 6.2 5.5 8 5.5s3.5.9 5 2l-1.3 1.3C10.6 7.8 9.4 7.2 8 7.2s-2.6.6-3.7 1.6L3 7.5zm3 3C6.7 9.8 7.3 9.5 8 9.5s1.3.3 2 1L8 12.5 6 10.5z"/></svg>
+              <!-- Volume -->
+              <svg viewBox="0 0 16 16"><path d="M8 2.5v11L3.8 10H1V6h2.8L8 2.5zm3.5 3a4 4 0 0 1 0 5 .5.5 0 0 1-.8-.6 3 3 0 0 0 0-3.8.5.5 0 0 1 .8-.6zm2-2a7 7 0 0 1 0 9 .5.5 0 0 1-.7-.7 6 6 0 0 0 0-7.6.5.5 0 0 1 .7-.7z"/></svg>
+              <!-- Battery -->
+              <svg viewBox="0 0 16 16"><path d="M2 4h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm12 3h1v2h-1V7zm-11 5h8V5H3v7z"/></svg>
+            </div>
+
+            <!-- Date & Real-time Live Clock -->
+            <div class="clock-widget" title="Date and Time">
+              <span class="clock-time" id="live-clock">3:14 PM</span>
+              <span class="clock-date" id="live-date">10/14/2026</span>
+            </div>
+
+            <!-- Notifications Bell -->
+            <div class="tray-btn" title="Notification Center">
+              <svg viewBox="0 0 16 16"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 3.025-1.172 4.254-.069.124-.038.28.07.378A.5.5 0 0 0 2.25 11h11.5a.5.5 0 0 0 .352-.168.25.25 0 0 0 .07-.378C13.5 9.025 13 7.098 13 6a5.002 5.002 0 0 0-4.005-4.901z"/></svg>
+            </div>
+
+            <!-- Show Desktop edge -->
+            <div class="show-desktop-edge" title="Show desktop"></div>
+          </div>
+        </footer>
+
+      </div>
+    </div>
+
+    <!-- Laptop Base / Hinge Shadow -->
+    <div class="laptop-base" aria-hidden="true">
+      <div class="laptop-notch"></div>
+    </div>
+  </main>
+
+  <!-- KEYBOARD SHORTCUTS GUIDE -->
+  <footer class="keyboard-guide" aria-label="Keyboard Shortcuts">
+    <div class="key-hint"><kbd>Tab</kbd> Focus Island</div>
+    <div class="key-hint"><kbd>Enter</kbd> / <kbd>Space</kbd> Expand / Collapse</div>
+    <div class="key-hint"><kbd>1</kbd>–<kbd>5</kbd> Switch States (Call, Music, Timer, Download, Message)</div>
+    <div class="key-hint"><kbd>D</kbd> Toggle Dark/Light</div>
+    <div class="key-hint"><kbd>Esc</kbd> Collapse</div>
+  </footer>
+
+  <!-- =============================================================
+       VANILLA JAVASCRIPT LOGIC
+       ============================================================= -->
+  <script>
+    (function() {
+      'use strict';
+
+      // Elements
+      const island = document.getElementById('dynamic-island');
+      const expandBtn = document.getElementById('toggle-expand');
+      const expandLabel = document.getElementById('expand-label');
+      const themeBtn = document.getElementById('toggle-theme');
+      const themeLabel = document.getElementById('theme-label');
+      const motionBtn = document.getElementById('toggle-motion');
+      const motionLabel = document.getElementById('motion-label');
+      const stateButtons = document.querySelectorAll('.state-btn');
+      const compactViews = document.querySelectorAll('.view-compact');
+      const expandedViews = document.querySelectorAll('.view-expanded');
+      const screenDisplay = document.getElementById('screen-display');
+      const webcamLed = document.getElementById('webcam-indicator');
+
+      // State variables
+      let currentState = 'call';
+      let isExpanded = false;
+      let isLightMode = false;
+      let isReducedMotion = false;
+      let resizeTimeout = null;
+
+      // ===========================================================
+      // EXPAND / COLLAPSE ANIMATION WITH SPRING TIMING & FADE
+      // "Spring-like animation on width, height and border-radius.
+      // Content fades in after the resize finishes."
+      // ===========================================================
+      function updateIslandVisuals(targetState, targetExpanded) {
+        // 1. Mark island as mid-resize: hides all current content immediately
+        island.classList.add('is-resizing');
+
+        // Remove previous state classes
+        island.classList.remove(
+          'island-state-call', 'island-state-music', 
+          'island-state-timer', 'island-state-download', 'island-state-message',
+          'island-compact', 'island-expanded'
+        );
+
+        // Apply new dimension classes
+        island.classList.add(`island-state-${targetState}`);
+        island.classList.add(targetExpanded ? 'island-expanded' : 'island-compact');
+        island.setAttribute('aria-expanded', targetExpanded ? 'true' : 'false');
+        island.setAttribute('aria-label', `Windows 11 Dynamic Island: ${targetState} state, ${targetExpanded ? 'expanded' : 'compact'}. Click or press Enter to ${targetExpanded ? 'collapse' : 'expand'}.`);
+
+        // Update webcam LED (active during calls)
+        if (targetState === 'call') {
+          webcamLed.classList.add('active');
+        } else {
+          webcamLed.classList.remove('active');
+        }
+
+        // Update button text
+        expandLabel.textContent = targetExpanded ? 'Collapse' : 'Expand';
+
+        // Clear any pending timeout
+        if (resizeTimeout) clearTimeout(resizeTimeout);
+
+        // Sequence content visibility:
+        // Wait for resize animation to complete (~380ms for spring curve),
+        // then reveal the correct view and fade content in cleanly!
+        const revealDelay = isReducedMotion ? 20 : 360;
+
+        resizeTimeout = setTimeout(() => {
+          // Deactivate all views
+          compactViews.forEach(v => v.classList.remove('active'));
+          expandedViews.forEach(v => v.classList.remove('active'));
+
+          // Activate target view
+          const activeSelector = targetExpanded ? '.view-expanded' : '.view-compact';
+          const targetView = document.querySelector(`${activeSelector}[data-state-view="${targetState}"]`);
+          if (targetView) {
+            targetView.classList.add('active');
+          }
+
+          // Content fades in now that resize has completed
+          island.classList.remove('is-resizing');
+        }, revealDelay);
+      }
+
+      function setState(newState) {
+        currentState = newState;
+        // Update nav tabs
+        stateButtons.forEach(btn => {
+          const isActive = btn.dataset.state === newState;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        updateIslandVisuals(currentState, isExpanded);
+      }
+
+      function toggleExpand() {
+        isExpanded = !isExpanded;
+        updateIslandVisuals(currentState, isExpanded);
+      }
+
+      // Island Click Toggle (ignores clicks on buttons inside island)
+      island.addEventListener('click', (e) => {
+        if (e.target.closest('button') || e.target.closest('.progress-bar-base')) {
+          return; // Allow button clicks inside without collapsing
+        }
+        toggleExpand();
+      });
+
+      // Keyboard Accessibility on Island (Tab + Enter/Space)
+      island.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          // If focus is directly on the island container, toggle expand
+          if (document.activeElement === island) {
+            e.preventDefault();
+            toggleExpand();
+          }
+        } else if (e.key === 'Escape' && isExpanded) {
+          e.preventDefault();
+          isExpanded = false;
+          updateIslandVisuals(currentState, isExpanded);
+        }
+      });
+
+      // State Buttons Click
+      stateButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          setState(btn.dataset.state);
+        });
+      });
+
+      // Expand / Collapse Header Tool Button
+      expandBtn.addEventListener('click', toggleExpand);
+
+      // Dark / Light Mode Toggle
+      themeBtn.addEventListener('click', () => {
+        isLightMode = !isLightMode;
+        document.body.classList.toggle('light-theme', isLightMode);
+        themeLabel.textContent = isLightMode ? 'Dark Desktop' : 'Light Desktop';
+      });
+
+      // Reduced Motion Toggle
+      motionBtn.addEventListener('click', () => {
+        isReducedMotion = !isReducedMotion;
+        document.body.classList.toggle('reduced-motion', isReducedMotion);
+        motionBtn.classList.toggle('active', isReducedMotion);
+        motionLabel.textContent = isReducedMotion ? 'Reduced Motion' : 'Spring: ON';
+      });
+
+      // Global Keyboard Shortcuts (1-5, D, Esc)
+      window.addEventListener('keydown', (e) => {
+        // Ignore if typing inside an input
+        if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+        if (e.key === '1') setState('call');
+        else if (e.key === '2') setState('music');
+        else if (e.key === '3') setState('timer');
+        else if (e.key === '4') setState('download');
+        else if (e.key === '5') setState('message');
+        else if (e.key === 'd' || e.key === 'D') {
+          themeBtn.click();
+        }
+      });
+
+      // ===========================================================
+      // INTERACTIVE DEMO SIMULATIONS (Call, Music, Timer, Download, Message)
+      // ===========================================================
+
+      // 1. Call Timer & Mute Action
+      let callSeconds = 258; // 04:18
+      const callTimeCompact = document.getElementById('call-time-compact');
+      const callTimeExpanded = document.getElementById('call-time-expanded');
+      const btnCallMute = document.getElementById('btn-call-mute');
+      const muteLabel = document.getElementById('mute-label');
+      let isMuted = false;
+
+      function formatCallTime(secs) {
+        const m = Math.floor(secs / 60);
+        const s = secs % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      setInterval(() => {
+        callSeconds++;
+        const formatted = formatCallTime(callSeconds);
+        if (callTimeCompact) callTimeCompact.textContent = formatted;
+        if (callTimeExpanded) callTimeExpanded.textContent = formatted;
+      }, 1000);
+
+      btnCallMute.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isMuted = !isMuted;
+        btnCallMute.classList.toggle('btn-muted', isMuted);
+        muteLabel.textContent = isMuted ? 'Unmute' : 'Mute';
+      });
+
+      document.getElementById('btn-call-end').addEventListener('click', (e) => {
+        e.stopPropagation();
+        callSeconds = 0;
+        isExpanded = false;
+        updateIslandVisuals(currentState, isExpanded);
+      });
+
+      // 2. Music Player (Play/Pause & Scrubber)
+      let isPlaying = true;
+      const btnMusicPlay = document.getElementById('btn-music-play');
+      const musicPlayIcon = document.getElementById('music-play-icon');
+      const musicBarsCompact = document.getElementById('music-bars-compact');
+      const musicProgress = document.getElementById('music-progress');
+      const trackTimeCur = document.getElementById('track-time-cur');
+      let trackSecs = 134; // 2:14 out of 230
+
+      function formatMusicTime(secs) {
+        const m = Math.floor(secs / 60);
+        const s = secs % 60;
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      function togglePlayState(play) {
+        isPlaying = play;
+        musicBarsCompact.classList.toggle('paused', !isPlaying);
+        if (isPlaying) {
+          musicPlayIcon.innerHTML = '<path d="M5.5 3.5A.5.5 0 0 1 6 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/>';
+        } else {
+          musicPlayIcon.innerHTML = '<path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/>';
+        }
+      }
+
+      btnMusicPlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlayState(!isPlaying);
+      });
+
+      setInterval(() => {
+        if (!isPlaying) return;
+        trackSecs++;
+        if (trackSecs > 230) trackSecs = 0;
+        const pct = (trackSecs / 230) * 100;
+        musicProgress.style.width = `${pct}%`;
+        trackTimeCur.textContent = formatMusicTime(trackSecs);
+      }, 1000);
+
+      // Like Button toggle
+      const btnLike = document.getElementById('btn-music-like');
+      let isLiked = false;
+      btnLike.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isLiked = !isLiked;
+        btnLike.style.color = isLiked ? '#1ed760' : '#ffffff';
+      });
+
+      // 3. Focus Timer Countdown
+      let timerSecs = 1122; // 18:42
+      let timerRunning = true;
+      const timerDigitsCompact = document.getElementById('timer-digits-compact');
+      const timerDigitsExpanded = document.getElementById('timer-digits-expanded');
+      const timerProgressFill = document.getElementById('timer-progress-fill');
+      const timerRingCompact = document.getElementById('timer-ring-compact');
+      const btnTimerToggle = document.getElementById('btn-timer-toggle');
+      const timerToggleLabel = document.getElementById('timer-toggle-label');
+
+      function updateTimerDisplay() {
+        const m = Math.floor(timerSecs / 60);
+        const s = timerSecs % 60;
+        const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        timerDigitsCompact.textContent = formatted;
+        timerDigitsExpanded.textContent = formatted;
+        
+        // Progress based on 25 min (1500 sec)
+        const progressPct = Math.max(0, Math.min(100, ((1500 - timerSecs) / 1500) * 100));
+        timerProgressFill.style.width = `${progressPct}%`;
+        // Circle circumference ~44
+        const strokeOffset = 44 - (progressPct / 100) * 44;
+        timerRingCompact.style.strokeDashoffset = strokeOffset;
+      }
+
+      setInterval(() => {
+        if (!timerRunning || timerSecs <= 0) return;
+        timerSecs--;
+        updateTimerDisplay();
+      }, 1000);
+
+      btnTimerToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        timerRunning = !timerRunning;
+        timerToggleLabel.textContent = timerRunning ? 'Pause' : 'Resume';
+      });
+
+      document.getElementById('btn-timer-add').addEventListener('click', (e) => {
+        e.stopPropagation();
+        timerSecs += 300;
+        updateTimerDisplay();
+      });
+
+      document.getElementById('btn-timer-reset').addEventListener('click', (e) => {
+        e.stopPropagation();
+        timerSecs = 1500;
+        updateTimerDisplay();
+      });
+
+      // 4. Download Progress Simulation
+      let dlPct = 78;
+      let dlSpeed = 14.2;
+      const dlRingCompact = document.getElementById('dl-ring-compact');
+      const dlPctCompact = document.getElementById('dl-pct-compact');
+      const dlPctExpanded = document.getElementById('dl-pct-expanded');
+      const dlProgressBar = document.getElementById('dl-progress-bar');
+      const dlRateCompact = document.getElementById('dl-rate-compact');
+      const dlSpeedBadge = document.getElementById('dl-speed-badge');
+      let dlPaused = false;
+
+      setInterval(() => {
+        if (dlPaused) return;
+        dlPct += 0.5;
+        if (dlPct > 100) dlPct = 100;
+        dlSpeed = (13.8 + Math.random() * 1.5).toFixed(1);
+
+        dlPctCompact.textContent = `${Math.floor(dlPct)}%`;
+        dlPctExpanded.textContent = `${Math.floor(dlPct)}%`;
+        dlProgressBar.style.width = `${dlPct}%`;
+        dlRateCompact.textContent = `${dlSpeed} MB/s`;
+        
+        const secondsLeft = Math.max(1, Math.round(((100 - dlPct) / 100) * 160));
+        dlSpeedBadge.textContent = `${dlSpeed} MB/s (${secondsLeft}s left)`;
+
+        const strokeOffset = 44 - (dlPct / 100) * 44;
+        dlRingCompact.style.strokeDashoffset = strokeOffset;
+      }, 1200);
+
+      const btnDlPause = document.getElementById('btn-dl-pause');
+      const dlPauseLabel = document.getElementById('dl-pause-label');
+      btnDlPause.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dlPaused = !dlPaused;
+        dlPauseLabel.textContent = dlPaused ? 'Resume' : 'Pause';
+      });
+
+      document.getElementById('btn-dl-cancel').addEventListener('click', (e) => {
+        e.stopPropagation();
+        dlPct = 0;
+        isExpanded = false;
+        updateIslandVisuals(currentState, isExpanded);
+      });
+
+      // 5. Message Quick Reply Action
+      const btnMsgReply = document.getElementById('btn-msg-reply');
+      const replyLabel = document.getElementById('reply-label');
+      const messageBody = document.getElementById('message-body');
+      btnMsgReply.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const replies = [
+          "Checking now! 👍",
+          "LGTM, deploying to prod!",
+          "On it, will review in 10 mins.",
+          "Looks fantastic!"
+        ];
+        const randomReply = replies[Math.floor(Math.random() * replies.length)];
+        replyLabel.textContent = "Sent: " + randomReply;
+        setTimeout(() => {
+          replyLabel.textContent = "Quick Reply";
+        }, 2500);
+      });
+
+      document.getElementById('btn-msg-thumb').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('btn-msg-thumb').textContent = "❤️";
+        setTimeout(() => {
+          document.getElementById('btn-msg-thumb').textContent = "👍";
+        }, 1500);
+      });
+
+      document.getElementById('btn-msg-done').addEventListener('click', (e) => {
+        e.stopPropagation();
+        isExpanded = false;
+        updateIslandVisuals(currentState, isExpanded);
+      });
+
+      // ===========================================================
+      // WINDOWS 11 LIVE TASKBAR CLOCK
+      // ===========================================================
+      function updateLiveClock() {
+        const now = new Date();
+        const timeEl = document.getElementById('live-clock');
+        const dateEl = document.getElementById('live-date');
+
+        let hours = now.getHours();
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+
+        timeEl.textContent = `${hours}:${minutes} ${ampm}`;
+
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const year = now.getFullYear();
+        dateEl.textContent = `${month}/${day}/${year}`;
+      }
+
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
+      // Initialize initial state layout
+      updateIslandVisuals(currentState, isExpanded);
+
+    })();
+  </script>
+</body>
+</html>

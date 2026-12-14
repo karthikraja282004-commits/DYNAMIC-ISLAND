@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Island - Standalone Floating Pill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root {
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+      --island-bg: rgba(8, 11, 20, 0.94);
+      --island-border: rgba(255, 255, 255, 0.15);
+      --island-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.85), 0 0 24px rgba(56, 189, 248, 0.15);
+      --aura-gradient: linear-gradient(135deg, #00f2fe, #4facfe, #8b5cf6, #ec4899);
+      --spring-curve: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body {
+      min-height: 100vh;
+      background: #06080f;
+      font-family: var(--font-main);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 14px; /* Floating gap from top edge */
+      overflow-x: hidden;
+    }
+
+    /* Floating Dynamic Island Container */
+    .dynamic-island {
+      position: relative;
+      background: var(--island-bg);
+      border: 1px solid var(--island-border);
+      box-shadow: var(--island-shadow);
+      backdrop-filter: blur(36px) saturate(200%);
+      -webkit-backdrop-filter: blur(36px) saturate(200%);
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.38s var(--spring-curve), height 0.38s var(--spring-curve), border-radius 0.38s var(--spring-curve);
+      will-change: width, height, border-radius;
+    }
+
+    /* Apple Intelligence Glow Aura */
+    .island-aura {
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: var(--aura-gradient);
+      opacity: 0.35;
+      filter: blur(12px);
+      z-index: -1;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .dynamic-island:hover .island-aura {
+      opacity: 0.65;
+      filter: blur(16px);
+    }
+
+    .dynamic-island:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
+    }
+
+    /* Dimensions */
+    .island-compact {
+      height: 40px;
+      border-radius: 9999px;
+    }
+    .island-expanded {
+      border-radius: 26px;
+    }
+
+    .state-call.island-compact { width: 230px; }
+    .state-call.island-expanded { width: 400px; height: 96px; }
+
+    .state-music.island-compact { width: 250px; }
+    .state-music.island-expanded { width: 420px; height: 98px; }
+
+    .state-timer.island-compact { width: 210px; }
+    .state-timer.island-expanded { width: 380px; height: 90px; }
+
+    .state-download.island-compact { width: 255px; }
+    .state-download.island-expanded { width: 410px; height: 94px; }
+
+    .state-message.island-compact { width: 270px; }
+    .state-message.island-expanded { width: 430px; height: 94px; }
+
+    .state-create.island-compact { width: 270px; }
+    .state-create.island-expanded { width: 450px; height: 112px; }
+
+    /* Content Stage */
+    .view-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .view-item {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-2px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .view-item.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .dynamic-island.is-resizing .view-item {
+      opacity: 0 !important;
+      transition: opacity 0.08s ease !important;
+    }
+
+    /* Compact Layout (1 Line) */
+    .compact-bar {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .left-group, .right-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .compact-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .compact-sub {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Sound wave */
+    .wave-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+    .wave-bar {
+      width: 2.5px;
+      border-radius: 99px;
+      background: #10b981;
+      animation: jump 0.8s ease-in-out infinite alternate;
+    }
+    .wave-bar:nth-child(1) { height: 6px; animation-delay: 0.1s; }
+    .wave-bar:nth-child(2) { height: 13px; animation-delay: 0.3s; }
+    .wave-bar:nth-child(3) { height: 8px; animation-delay: 0.15s; }
+    .wave-bar:nth-child(4) { height: 11px; animation-delay: 0.45s; }
+
+    @keyframes jump {
+      0% { height: 3px; }
+      100% { height: 14px; }
+    }
+
+    /* Expanded Layout (Strictly Max 2 Rows) */
+    .expanded-card {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 18px;
+    }
+
+    .card-row-1, .card-row-2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .card-entity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .card-avatar.square {
+      border-radius: 8px;
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-desc {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+    }
+
+    .btn-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-pill.danger {
+      background: #e11d48;
+      border-color: #f43f5e;
+    }
+    .btn-pill.danger:hover {
+      background: #be123c;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: #38bdf8;
+    }
+
+    /* Floating Switcher Dock at Bottom */
+    .controls-dock {
+      position: fixed;
+      bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.7);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .dock-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dock-btn.active {
+      color: #fff;
+      background: #0284c7;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING DYNAMIC ISLAND (NO LAPTOP MOCKUP) -->
+  <div class="dynamic-island state-call island-compact" id="island" tabindex="0" role="button" aria-expanded="false" title="Click or press Space to expand">
+    <div class="island-aura"></div>
+    <div class="view-container">
+
+      <!-- 1. CALL STATE -->
+      <div class="view-item active" data-view="call-compact">
+        <div class="compact-bar">
+          <div class="left-group">
+            <div class="card-avatar" style="width:24px; height:24px; font-size:11px;">SN</div>
+            <span class="compact-title">Satya Nadella</span>
+          </div>
+          <div class="right-group">
+            <span class="compact-sub">04:18</span>
+            <div class="wave-bars">
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-item" data-view="call-expanded">
+        <div class="expanded-card">
+          <div class="card-row-1">
+            <div class="card-entity">
+              <div class="card-avatar">SN</div>
+              <div class="card-info">
+                <span class="card-title">Satya Nadella</span>
+                <span class="card-desc">Microsoft Teams • Audio Call</span>
+              </div>
+            </div>
+            <span class="tag-badge" style="color:#10b981;">04:18 Live</span>
+          </div>
+          <div class="card-row-2">
+            <button class="btn-pill" id="btn-mute">Mute</button>
+            <button class="btn-pill">Speaker</button>
+            <button class="btn-pill danger">End Call</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MUSIC STATE -->
+      <div class="view-item" data-view="music-compact">
+        <div class="compact-bar">
+          <div class="left-group">
+            <span style="font-size:16px;">🎵</span>
+            <span class="compact-title">Starboy • The Weeknd</span>
+          </div>
+          <div class="right-group">
+            <div class="wave-bars">
+              <div class="wave-bar" style="background:#1ed760;"></div>
+              <div class="wave-bar" style="background:#1ed760;"></div>
+              <div class="wave-bar" style="background:#1ed760;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-item" data-view="music-expanded">
+        <div class="expanded-card">
+          <div class="card-row-1">
+            <div class="card-entity">
+              <div class="card-avatar square" style="background:#1ed760; color:#000;">🎧</div>
+              <div class="card-info">
+                <span class="card-title">Starboy (feat. Daft Punk)</span>
+                <span class="card-desc">The Weeknd • Spotify</span>
+              </div>
+            </div>
+            <span class="compact-sub">2:14 / 3:50</span>
+          </div>
+          <div class="card-row-2">
+            <div class="progress-bar"><div class="progress-fill" style="width:58%; background:#1ed760;"></div></div>
+            <button class="btn-pill">⏮</button>
+            <button class="btn-pill" style="background:#fff; color:#000;">⏸</button>
+            <button class="btn-pill">⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. TIMER STATE -->
+      <div class="view-item" data-view="timer-compact">
+        <div class="compact-bar">
+          <div class="left-group">
+            <span style="font-size:16px;">⏱️</span>
+            <span class="compact-title">Focus Session</span>
+          </div>
+          <div class="right-group">
+            <span class="compact-title" style="color:#f59e0b;">18:42</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-item" data-view="timer-expanded">
+        <div class="expanded-card">
+          <div class="card-row-1">
+            <div class="card-entity">
+              <div class="card-avatar" style="background:#f59e0b; color:#000;">⏳</div>
+              <div class="card-info">
+                <span class="card-title">Focus: UI Architecture Review</span>
+                <span class="card-desc">Windows Clock • 25 min</span>
+              </div>
+            </div>
+            <span class="tag-badge" style="color:#f59e0b;">18:42 left</span>
+          </div>
+          <div class="card-row-2">
+            <div class="progress-bar"><div class="progress-fill" style="width:72%; background:#f59e0b;"></div></div>
+            <button class="btn-pill">Pause</button>
+            <button class="btn-pill">+5m</button>
+            <button class="btn-pill">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. DOWNLOAD STATE -->
+      <div class="view-item" data-view="download-compact">
+        <div class="compact-bar">
+          <div class="left-group">
+            <span style="font-size:16px;">📥</span>
+            <span class="compact-title">Win11_24H2.iso</span>
+          </div>
+          <div class="right-group">
+            <span class="compact-sub">14.2 MB/s</span>
+            <span class="compact-title" style="color:#38bdf8;">78%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-item" data-view="download-expanded">
+        <div class="expanded-card">
+          <div class="card-row-1">
+            <div class="card-entity">
+              <div class="card-avatar square" style="background:#0284c7;">💿</div>
+              <div class="card-info">
+                <span class="card-title">Windows11_24H2_x64.iso</span>
+                <span class="card-desc">1.9 GB of 2.4 GB • 14.2 MB/s (34s left)</span>
+              </div>
+            </div>
+            <span class="tag-badge" style="color:#38bdf8;">78%</span>
+          </div>
+          <div class="card-row-2">
+            <div class="progress-bar"><div class="progress-fill" style="width:78%;"></div></div>
+            <button class="btn-pill">Pause</button>
+            <button class="btn-pill danger">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. MESSAGE STATE -->
+      <div class="view-item" data-view="message-compact">
+        <div class="compact-bar">
+          <div class="left-group">
+            <div class="card-avatar" style="width:24px; height:24px; font-size:11px; background:#8b5cf6;">SC</div>
+            <span class="compact-title">Sarah Connor: Review PR?</span>
+          </div>
+          <div class="right-group">
+            <span class="compact-sub">Now</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-item" data-view="message-expanded">
+        <div class="expanded-card">
+          <div class="card-row-1">
+            <div class="card-entity">
+              <div class="card-avatar" style="background:#8b5cf6;">SC</div>
+              <div class="card-info">
+                <span class="card-title">Sarah Connor</span>
+                <span class="card-desc">"Can you review the PR before 5 PM deploy?"</span>
+              </div>
+            </div>
+            <span class="tag-badge" style="color:#c084fc;">Teams</span>
+          </div>
+          <div class="card-row-2">
+            <button class="btn-pill" style="flex:1; justify-content:center;">Quick Reply</button>
+            <button class="btn-pill">👍</button>
+            <button class="btn-pill">Dismiss</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. CREATE STATE (Dynamic Island Create Studio) -->
+      <div class="view-item" data-view="create-compact">
+        <div class="compact-bar">
+          <div class="left-group">
+            <span style="font-size:16px;">✨</span>
+            <span class="compact-title">+ Create</span>
+            <span class="compact-sub">Notes • Tasks • AI</span>
+          </div>
+          <div class="right-group">
+            <span class="tag-badge" style="color:#38bdf8; font-size:10px;">Idle Pill</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-item" data-view="create-expanded">
+        <div class="expanded-card">
+          <div class="card-row-1">
+            <div class="card-entity">
+              <div class="card-avatar" style="background:linear-gradient(135deg,#0284c7,#8b5cf6);">✨</div>
+              <div class="card-info">
+                <span class="card-title">Dynamic Island Create Studio</span>
+                <span class="card-desc">Instant Note • Task • Timer • Workspace File</span>
+              </div>
+            </div>
+            <span class="tag-badge" style="color:#38bdf8;">Auto-Shrink: 8s</span>
+          </div>
+          <div class="card-row-2">
+            <button class="btn-pill" style="background:rgba(56,189,248,0.2); border-color:#38bdf8; color:#fff;" onclick="alert('Creating quick note in scratchpad.txt...')">📝 + Note</button>
+            <button class="btn-pill" onclick="alert('Creating new task...')">✅ + Task</button>
+            <button class="btn-pill" onclick="alert('Starting 25m Pomodoro timer on island...')">⏱️ + 25m Timer</button>
+            <button class="btn-pill" onclick="alert('Creating Python script...')">🐍 + Code</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Quick State Selector Dock -->
+  <nav class="controls-dock" aria-label="Switcher">
+    <button class="dock-btn active" data-s="call">📞 Call</button>
+    <button class="dock-btn" data-s="music">🎵 Music</button>
+    <button class="dock-btn" data-s="timer">⏱️ Timer</button>
+    <button class="dock-btn" data-s="download">📥 Download</button>
+    <button class="dock-btn" data-s="message">💬 Message</button>
+    <button class="dock-btn" data-s="create">✨ Create</button>
+  </nav>
+
+  <script>
+    (function() {
+      const island = document.getElementById('island');
+      const dockBtns = document.querySelectorAll('.dock-btn');
+      let currentState = 'call';
+      let isExpanded = false;
+      let timer = null;
+      let idleTimeout = null;
+
+      function resetIdleTimer() {
+        clearTimeout(idleTimeout);
+        if (isExpanded) {
+          idleTimeout = setTimeout(() => {
+            // Auto shrink smoothly to a compact pill when idle
+            isExpanded = false;
+            render(currentState, false);
+          }, 8000);
+        }
+      }
+
+      function render(state, expanded) {
+        island.classList.add('is-resizing');
+        island.className = `dynamic-island state-${state} ${expanded ? 'island-expanded' : 'island-compact'}`;
+
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          document.querySelectorAll('.view-item').forEach(el => el.classList.remove('active'));
+          const target = document.querySelector(`[data-view="${state}-${expanded ? 'expanded' : 'compact'}"]`);
+          if (target) target.classList.add('active');
+          island.classList.remove('is-resizing');
+        }, 360);
+
+        resetIdleTimer();
+      }
+
+      function toggle() {
+        isExpanded = !isExpanded;
+        render(currentState, isExpanded);
+      }
+
+      island.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        toggle();
+      });
+
+      // Mouse movement resets idle timer
+      island.addEventListener('mousemove', resetIdleTimer);
+
+      // Clicking outside shrinks to pill
+      document.addEventListener('click', (e) => {
+        if (isExpanded && !island.contains(e.target) && !e.target.closest('.controls-dock')) {
+          isExpanded = false;
+          render(currentState, false);
+        }
+      });
+
+      island.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+        if (e.key === 'Escape' && isExpanded) {
+          isExpanded = false;
+          render(currentState, false);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        resetIdleTimer();
+        if (e.key === 'Escape' && isExpanded) {
+          isExpanded = false;
+          render(currentState, false);
+        }
+        if (e.key === '1') dockBtns[0]?.click();
+        if (e.key === '2') dockBtns[1]?.click();
+        if (e.key === '3') dockBtns[2]?.click();
+        if (e.key === '4') dockBtns[3]?.click();
+        if (e.key === '5') dockBtns[4]?.click();
+        if (e.key === '6') dockBtns[5]?.click();
+      });
+
+      dockBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          dockBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentState = btn.dataset.s;
+          render(currentState, isExpanded);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
